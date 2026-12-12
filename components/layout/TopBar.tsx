@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+export interface TopBarProps {
+  emailStatus: "none" | "connected" | "reauth";
+  emailLabel?: string;
+  userInitial?: string;
+  isAdmin?: boolean;
+  isLoggedIn?: boolean;
+}
+
+export function TopBar({ emailStatus, emailLabel, userInitial = "M", isAdmin, isLoggedIn }: TopBarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const statusText =
+    emailStatus === "connected" ? (emailLabel || "已连接邮箱")
+    : emailStatus === "reauth" ? "邮箱授权失效"
+    : "未连接邮箱";
+  return (
+    <header className="relative z-20 flex items-center justify-between px-6 pt-6 sm:px-10 lg:px-14">
+      <Link href="/" className="flex items-center gap-3" aria-label="Recruit Mail 首页">
+        <span className="logo-orb" aria-hidden />
+        <span className="text-[19px] font-semibold tracking-[-0.01em]">Recruit Mail</span>
+      </Link>
+      <div className="flex items-center gap-3 sm:gap-5">
+        <Link
+          href="/email-accounts"
+          className="glass-soft flex items-center gap-2 rounded-full py-2.5 pl-5 pr-4 text-[14px] font-medium"
+          aria-label={`邮箱连接状态：${statusText}，点击管理邮箱`}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+            <rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" />
+          </svg>
+          <span className="max-w-[140px] truncate sm:max-w-[220px]">{statusText}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </Link>
+        <span className="relative hidden text-[#3a3a3f] sm:block" aria-label="暂无通知" title="暂无通知">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+            <path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z" /><path d="M10 20a2.2 2.2 0 0 0 4 0" />
+          </svg>
+        </span>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="用户菜单"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e9ebf0] text-[16px] font-semibold text-[#3a3a3f] shadow-[inset_0_1px_0_rgba(255,255,255,.95)]"
+          >
+            {userInitial}
+          </button>
+          {menuOpen && (
+            <nav role="menu" className="glass absolute right-0 top-[52px] w-52 rounded-3xl p-2 text-[15px]">
+              {isLoggedIn ? (
+                <>
+                  <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/history">邮件历史</Link>
+                  <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/email-accounts">邮箱管理</Link>
+                  {isAdmin && (
+                    <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/admin/users">管理员管理</Link>
+                  )}
+                  <form action="/auth/signout" method="post">
+                    <button role="menuitem" className="block w-full rounded-2xl px-4 py-2.5 text-left hover:bg-white/70" type="submit">退出登录</button>
+                  </form>
+                </>
+              ) : (
+                <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/login">登录</Link>
+              )}
+            </nav>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
