@@ -96,3 +96,12 @@ Real integrations and visual acceptance remain BLOCKED on external setup.
   Microsoft/Google OAuth apps, test mailboxes, visual ACCEPTED decision,
   binary upload route for design reference + screenshots, production
   approval.
+
+## 2026-12-12 Supabase test project provisioned
+- Owner created Supabase test project and ran migrations 0001+0002 in the
+  SQL Editor (owner-confirmed).
+- Vercel Preview env vars set (Preview only): NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY (publishable key),
+  SUPABASE_SERVICE_ROLE_KEY (secret key), TOKEN_ENCRYPTION_KEY and
+  CRON_SECRET (generated, sensitive). No values in repo/chat.
+- Next: redeploy Preview, create first ADMIN, verify auth/invite/RLS.
