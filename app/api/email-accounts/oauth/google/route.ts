@@ -11,7 +11,7 @@ export async function GET() {
   try {
     await requireUser();
     if (!process.env.GOOGLE_CLIENT_ID) configMissing("GOOGLE_CLIENT_ID");
-    const state = await setOAuthState("google");
+    const { state, codeChallenge } = await setOAuthState("google");
     const params = new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID!,
       response_type: "code",
@@ -20,6 +20,8 @@ export async function GET() {
       access_type: "offline",
       prompt: "consent",
       state,
+      code_challenge: codeChallenge,
+      code_challenge_method: "S256",
     });
     return NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   } catch (error) {

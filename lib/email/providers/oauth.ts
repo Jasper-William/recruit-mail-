@@ -11,7 +11,10 @@ export interface OAuthCredential {
   expiresAt?: string;
 }
 
-async function microsoftAccessToken(cred: OAuthCredential): Promise<string> {
+/** Called with the updated credential after a token refresh (rotation-safe). */
+export type CredentialRefreshHandler = (cred: OAuthCredential) => Promise<void>;
+
+async function microsoftAccessToken(cred: OAuthCredential, onRefresh?: CredentialRefreshHandler): Promise<string> {
   if (cred.accessToken && cred.expiresAt && new Date(cred.expiresAt).getTime() > Date.now() + 60_000)
     return cred.accessToken;
   const tenant = process.env.MICROSOFT_TENANT_ID || "common";
@@ -23,15 +26,22 @@ async function microsoftAccessToken(cred: OAuthCredential): Promise<string> {
       client_secret: process.env.MICROSOFT_CLIENT_SECRET || "",
       grant_type: "refresh_token",
       refresh_token: cred.refreshToken,
-      scope: "openid profile email offline_access https://graph.microsoft.com/Mail.Send",
+      scope: "openid profile email offline_access https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read",
     }),
   });
   if (!res.ok) throw new ProviderError("OAUTH_REAUTH_REQUIRED", "邮箱授权已过期，请重新连接", false);
-  const json = (await res.json()) as { access_token: string };
+  const json = (await res.json()) as { access_token: string; refresh_token?: string; expires_in?: number };
+  if (onRefresh) {
+    await onRefresh({
+      refreshToken: json.refresh_token ?? cred.refreshToken,
+      accessToken: json.access_token,
+      expiresAt: new Date(Date.now() + (json.expires_in ?? 3600) * 1000).toISOString(),
+    }).catch(() => console.error("credential_refresh_persist_failed"));
+  }
   return json.access_token;
 }
 
-async function googleAccessToken(cred: OAuthCredential): Promise<string> {
+async function googleAccessToken(cred: OAuthCredential, onRefresh?: CredentialRefreshHandler): Promise<string> {
   if (cred.accessToken && cred.expiresAt && new Date(cred.expiresAt).getTime() > Date.now() + 60_000)
     return cred.accessToken;
   const res = await fetch("https://oauth2.googleapis.com/token", {
@@ -45,15 +55,22 @@ async function googleAccessToken(cred: OAuthCredential): Promise<string> {
     }),
   });
   if (!res.ok) throw new ProviderError("OAUTH_REAUTH_REQUIRED", "邮箱授权已过期，请重新连接", false);
-  const json = (await res.json()) as { access_token: string };
+  const json = (await res.json()) as { access_token: string; refresh_token?: string; expires_in?: number };
+  if (onRefresh) {
+    await onRefresh({
+      refreshToken: json.refresh_token ?? cred.refreshToken,
+      accessToken: json.access_token,
+      expiresAt: new Date(Date.now() + (json.expires_in ?? 3600) * 1000).toISOString(),
+    }).catch(() => console.error("credential_refresh_persist_failed"));
+  }
   return json.access_token;
 }
 
-export function createOutlookProvider(cred: OAuthCredential): EmailProvider {
+export function createOutlookProvider(cred: OAuthCredential, onRefresh?: CredentialRefreshHandler): EmailProvider {
   return {
-    async testConnection() { await microsoftAccessToken(cred); return { ok: true as const }; },
+    async testConnection() { await microsoftAccessToken(cred, onRefresh); return { ok: true as const }; },
     async sendEmail(input) {
-      const token = await microsoftAccessToken(cred);
+      const token = await microsoftAccessToken(cred, onRefresh);
       let res: Response;
       try {
         res = await fetch("https://graph.microsoft.com/v1.0/me/sendMail", {
@@ -84,11 +101,11 @@ function encodeHeader(value: string): string {
   return /[^\x20-\x7e]/.test(value) ? `=?UTF-8?B?${Buffer.from(value, "utf8").toString("base64")} ?=` .replace(" ?=", "?=") : value;
 }
 
-export function createGmailProvider(cred: OAuthCredential): EmailProvider {
+export function createGmailProvider(cred: OAuthCredential, onRefresh?: CredentialRefreshHandler): EmailProvider {
   return {
-    async testConnection() { await googleAccessToken(cred); return { ok: true as const }; },
+    async testConnection() { await googleAccessToken(cred, onRefresh); return { ok: true as const }; },
     async sendEmail(input) {
-      const token = await googleAccessToken(cred);
+      const token = await googleAccessToken(cred, onRefresh);
       const mime = [
         `From: ${input.fromEmail}`,
         `To: ${input.toEmail}`,

@@ -1,52 +1,12 @@
-"use client";
+import { redirect } from "next/navigation";
+import { getSessionProfile } from "@/lib/auth/session";
+import { LoginForm } from "./LoginForm";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
-import { Notice } from "@/components/layout/PageShell";
+export const dynamic = "force-dynamic";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!configured) { setError("登录服务尚未配置，请联系管理员完成 Supabase 配置。"); return; }
-    setLoading(true);
-    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setLoading(false);
-    if (signInError) { setError("邮箱或密码不正确，或账号已被停用。"); return; }
-    router.push("/");
-    router.refresh();
-  }
-
-  return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6">
-      <div className="orb orb-a" aria-hidden /><div className="orb orb-b" aria-hidden />
-      <section className="glass relative z-10 w-full max-w-[440px] rounded-[36px] px-9 py-12">
-        <div className="flex flex-col items-center text-center">
-          <span className="logo-orb" aria-hidden />
-          <h1 className="mt-5 text-[26px] font-semibold">登录 Recruit Mail</h1>
-          <p className="mt-2 text-[15px] text-[#6e6e73]">仅限管理员创建或邀请的账号登录。</p>
-        </div>
-        <form onSubmit={onSubmit} className="mt-9 space-y-4">
-          <label className="block text-[14px] font-medium">邮箱
-            <input className="field mt-2" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
-          </label>
-          <label className="block text-[14px] font-medium">密码
-            <input className="field mt-2" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="请输入密码" />
-          </label>
-          {error && <Notice kind="error">{error}</Notice>}
-          {!configured && <Notice kind="info">当前环境尚未配置 Supabase Auth，登录功能将在配置完成后启用。</Notice>}
-          <button className="btn-primary w-full" type="submit" disabled={loading}>{loading ? "登录中…" : "登录"}</button>
-        </form>
-      </section>
-    </main>
-  );
+export default async function LoginPage() {
+  const profile = await getSessionProfile();
+  if (profile?.status === "ACTIVE") redirect("/");
+  if (profile?.status === "INVITED") redirect("/auth/set-password");
+  return <LoginForm />;
 }

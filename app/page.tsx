@@ -1,32 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { TopBar } from "@/components/layout/TopBar";
-import { optionalUser } from "@/lib/auth/session";
-import { env } from "@/lib/utils/env";
-import { supabaseAdmin } from "@/lib/db/supabase";
+import { requirePageUser } from "@/lib/auth/session";
+import { mailboxStatusFor } from "@/lib/email/status";
 
 export const dynamic = "force-dynamic";
 
-async function emailStatusFor(userId: string | null) {
-  if (!userId) return { status: "none" as const, label: undefined };
-  const { data } = await supabaseAdmin()
-    .from("email_accounts")
-    .select("email_address,connection_status,is_default")
-    .eq("user_id", userId)
-    .order("is_default", { ascending: false });
-  if (!data || data.length === 0) return { status: "none" as const, label: undefined };
-  const connected = data.find((a: { connection_status: string }) => a.connection_status === "CONNECTED");
-  if (connected) return { status: "connected" as const, label: connected.email_address as string };
-  return { status: "reauth" as const, label: undefined };
-}
-
 export default async function HomePage() {
-  const user = await optionalUser();
-  // When auth is configured, unauthenticated visitors go to /login (PRD §4.1).
-  // Before Supabase is configured there is no business data to protect, and
-  // the homepage is shown with a truthful “未连接邮箱” state for design review.
-  if (env.isSupabaseConfigured() && env.isServiceRoleConfigured() && !user) redirect("/login");
-  const email = await emailStatusFor(user?.id ?? null);
+  // Page-level login protection (P0-01): only ACTIVE users see the homepage.
+  const user = await requirePageUser();
+  const email = await mailboxStatusFor(user.id);
 
   return (
     <main className="relative min-h-screen overflow-hidden">
@@ -35,9 +17,10 @@ export default async function HomePage() {
       <TopBar
         emailStatus={email.status}
         emailLabel={email.label}
-        userInitial={(user?.email?.[0] || "M").toUpperCase()}
-        isAdmin={user?.role === "ADMIN"}
-        isLoggedIn={Boolean(user)}
+        userEmail={user.email}
+        userInitial={(user.email[0] || "M").toUpperCase()}
+        isAdmin={user.role === "ADMIN"}
+        isLoggedIn
       />
 
       <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-[9vh] text-center sm:pt-[11vh]">

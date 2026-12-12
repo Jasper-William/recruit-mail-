@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/db/supabase";
-import { decryptSecret } from "@/lib/security/crypto";
+import { decryptSecret, encryptSecret } from "@/lib/security/crypto";
 import { ApiError } from "@/lib/utils/api";
 import { createSmtpProvider, type SmtpConfig } from "./providers/smtp";
 import { createGmailProvider, createOutlookProvider, type OAuthCredential } from "./providers/oauth";
@@ -30,7 +30,16 @@ export async function providerForAccount(account: EmailAccountRow): Promise<Emai
   const decrypted = decryptSecret(data.encrypted_payload as string);
   if (account.provider === "SMTP") return createSmtpProvider(JSON.parse(decrypted) as SmtpConfig);
   const cred = JSON.parse(decrypted) as OAuthCredential;
-  return account.provider === "OUTLOOK" ? createOutlookProvider(cred) : createGmailProvider(cred);
+  const persistRefreshed = async (updated: OAuthCredential) => {
+    await supabaseAdmin().from("email_credentials").update({
+      encrypted_payload: encryptSecret(JSON.stringify(updated)),
+      encryption_version: "v1",
+      updated_at: new Date().toISOString(),
+    }).eq("email_account_id", account.id);
+  };
+  return account.provider === "OUTLOOK"
+    ? createOutlookProvider(cred, persistRefreshed)
+    : createGmailProvider(cred, persistRefreshed);
 }
 
 export async function checkSuppression(emails: string[]): Promise<Set<string>> {

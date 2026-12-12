@@ -7,11 +7,12 @@ export interface TopBarProps {
   emailStatus: "none" | "connected" | "reauth";
   emailLabel?: string;
   userInitial?: string;
+  userEmail?: string;
   isAdmin?: boolean;
   isLoggedIn?: boolean;
 }
 
-export function TopBar({ emailStatus, emailLabel, userInitial = "M", isAdmin, isLoggedIn }: TopBarProps) {
+export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, isAdmin, isLoggedIn }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const statusText =
     emailStatus === "connected" ? (emailLabel || "已连接邮箱")
@@ -57,6 +58,12 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", isAdmin, is
             <nav role="menu" className="glass absolute right-0 top-[52px] w-52 rounded-3xl p-2 text-[15px]">
               {isLoggedIn ? (
                 <>
+                  {userEmail && (
+                    <div className="border-b border-white/60 px-4 py-2.5">
+                      <div className="truncate text-[14px] font-semibold">{userEmail}</div>
+                      <div className="text-[12px] text-[#6e6e73]">{isAdmin ? "管理员账号" : "个人账号"}</div>
+                    </div>
+                  )}
                   <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/history">邮件历史</Link>
                   <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/email-accounts">邮箱管理</Link>
                   {isAdmin && (

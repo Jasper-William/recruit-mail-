@@ -1,4 +1,4 @@
-import { processQueueBatch } from "@/lib/email/queue/process";
+import { drainQueue } from "@/lib/email/queue/process";
 import { ApiError, configMissing, fail, ok } from "@/lib/utils/api";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ async function handle(request: Request) {
     if (!secret) configMissing("CRON_SECRET");
     const auth = request.headers.get("authorization") || "";
     if (auth !== `Bearer ${secret}`) throw new ApiError(401, "UNAUTHORIZED", "未授权");
-    const result = await processQueueBatch(20);
+    const result = await drainQueue(50_000, 20);
     return ok(result);
   } catch (error) {
     return fail(error);

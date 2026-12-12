@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const user = await requireUser();
     const code = request.nextUrl.searchParams.get("code");
-    await verifyOAuthState("google", request.nextUrl.searchParams.get("state"));
+    const codeVerifier = await verifyOAuthState("google", request.nextUrl.searchParams.get("state"));
     if (!code) return NextResponse.redirect(failUrl);
     const res = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -20,6 +20,7 @@ export async function GET(request: NextRequest) {
         client_secret: process.env.GOOGLE_CLIENT_SECRET || "",
         grant_type: "authorization_code",
         code,
+        code_verifier: codeVerifier,
         redirect_uri: process.env.GOOGLE_REDIRECT_URI || `${env.appUrl()}/api/email-accounts/oauth/google/callback`,
       }),
     });
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
     });
     if (!userinfoRes.ok) return NextResponse.redirect(failUrl);
     const userinfo = (await userinfoRes.json()) as { email?: string; email_verified?: boolean };
-    if (!userinfo.email) return NextResponse.redirect(failUrl);
+    if (!userinfo.email || userinfo.email_verified === false) return NextResponse.redirect(failUrl);
     await saveConnectedAccount({
       userId: user.id, provider: "GMAIL", emailAddress: userinfo.email,
       credentialType: "OAUTH",

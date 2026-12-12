@@ -1,28 +1,38 @@
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/db/supabase";
 import { encryptSecret } from "@/lib/security/crypto";
 import { writeAudit } from "@/lib/audit";
 import { ApiError } from "@/lib/utils/api";
 
-export async function setOAuthState(provider: string): Promise<string> {
+/** Create OAuth state + PKCE pair; verifier stays in an httpOnly cookie. */
+export async function setOAuthState(provider: string): Promise<{ state: string; codeChallenge: string }> {
   const state = randomBytes(32).toString("base64url");
+  const codeVerifier = randomBytes(32).toString("base64url");
+  const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
   const store = await cookies();
-  store.set(`oauth_state_${provider}`, state, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+  const cookieOpts = {
+    httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production",
     path: "/", maxAge: 600,
-  });
-  return state;
+  };
+  store.set(`oauth_state_${provider}`, state, cookieOpts);
+  store.set(`oauth_verifier_${provider}`, codeVerifier, cookieOpts);
+  return { state, codeChallenge };
 }
 
-export async function verifyOAuthState(provider: string, state: string | null) {
+/** Verify state and return the PKCE code verifier for token exchange. */
+export async function verifyOAuthState(provider: string, state: string | null): Promise<string> {
   const store = await cookies();
   const expected = store.get(`oauth_state_${provider}`)?.value;
+  const codeVerifier = store.get(`oauth_verifier_${provider}`)?.value;
   store.delete(`oauth_state_${provider}`);
+  store.delete(`oauth_verifier_${provider}`);
   if (!state || !expected || state.length !== expected.length ||
       !timingSafeEqual(Buffer.from(state), Buffer.from(expected))) {
     throw new ApiError(400, "OAUTH_STATE_MISMATCH", "授权校验失败，请重新连接");
   }
+  if (!codeVerifier) throw new ApiError(400, "OAUTH_STATE_MISMATCH", "授权校验失败，请重新连接");
+  return codeVerifier;
 }
 
 /** Upsert an email account + encrypted credential for the session user. */

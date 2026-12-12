@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/db/supabase";
 import { getOwnedAccount } from "@/lib/email/accounts";
-import { processQueueBatch, refreshCampaign } from "@/lib/email/queue/process";
+import { drainQueue, refreshCampaign } from "@/lib/email/queue/process";
 import { ApiError, fail, ok } from "@/lib/utils/api";
 
 export const runtime = "nodejs";
@@ -32,10 +32,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     // anything left (e.g. after a function timeout). See docs/DEPLOYMENT.md.
     after(async () => {
       try {
-        for (let i = 0; i < 10; i++) {
-          const result = await processQueueBatch(20);
-          if (result.claimed === 0) break;
-        }
+        await drainQueue(50_000, 20);
       } catch { console.error("queue_batch_failed"); }
       await refreshCampaign(id).catch(() => {});
     });

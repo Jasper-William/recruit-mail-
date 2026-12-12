@@ -11,7 +11,7 @@ npm install
 cp .env.example .env.local   # 填入真实值，切勿提交
 npm run dev
 ```
-未配置 Supabase 时首页可用于视觉验收（显示“未连接邮箱”），业务 API 会返回 `CONFIG_MISSING`，不会伪造成功。
+未登录访问首页及业务页面会跳转 `/login`（P0-01 服务端页面保护）；未配置 Supabase 时业务 API 会返回 `CONFIG_MISSING`，不会伪造成功。首页视觉验收仍为 BLOCKED：尚无真实浏览器截图对照 `docs/DESIGN_REFERENCE.png`。
 
 ## 检查
 ```bash

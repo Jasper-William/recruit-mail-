@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
+import { isAllowedAdminTransition, type ProfileStatus } from "@/lib/auth/status";
 import { supabaseAdmin } from "@/lib/db/supabase";
 import { writeAudit } from "@/lib/audit";
 import { adminCreateUserSchema } from "@/lib/validation/schemas";
@@ -60,6 +61,8 @@ export async function PATCH(request: Request) {
     const admin = supabaseAdmin();
     const { data: target, error } = await admin.from("profiles").select("*").eq("id", parsed.data.userId).single();
     if (error || !target) throw new ApiError(404, "USER_NOT_FOUND", "用户不存在");
+    if (!isAllowedAdminTransition(target.status as ProfileStatus, parsed.data.status))
+      throw new ApiError(400, "INVALID_TRANSITION", "该账号状态不能这样变更：已邀请账号必须由用户本人设置密码后激活");
     if (parsed.data.status === "DISABLED") {
       if (target.id === adminUser.id) throw new ApiError(400, "CANNOT_DISABLE_SELF", "不能停用自己的账号");
       if (target.role === "ADMIN") {
@@ -69,7 +72,9 @@ export async function PATCH(request: Request) {
         if ((count ?? 0) <= 1) throw new ApiError(400, "LAST_ADMIN", "不能停用最后一个有效管理员");
       }
     }
-    await admin.from("profiles").update({ status: parsed.data.status }).eq("id", target.id);
+    const { error: updateError } = await admin.from("profiles")
+      .update({ status: parsed.data.status, updated_at: new Date().toISOString() }).eq("id", target.id);
+    if (updateError) throw new ApiError(500, "UPDATE_FAILED", "更新用户状态失败");
     if (parsed.data.status === "DISABLED") {
       // Best-effort session revocation; API checks also block disabled users.
       await admin.auth.admin.signOut(target.id).catch(() => {});
