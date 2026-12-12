@@ -105,3 +105,9 @@ Real integrations and visual acceptance remain BLOCKED on external setup.
   SUPABASE_SERVICE_ROLE_KEY (secret key), TOKEN_ENCRYPTION_KEY and
   CRON_SECRET (generated, sensitive). No values in repo/chat.
 - Next: redeploy Preview, create first ADMIN, verify auth/invite/RLS.
+- Owner ran grants migration 0003 and created first ADMIN (ACTIVE);
+  real Supabase login on Vercel Preview verified by owner screenshot
+  2026-12-12: homepage renders with real user initial and mailbox status.
+  Auth is now VERIFIED for admin login; invite/RLS cross-user still pending.
+- Stable Preview branch alias set as NEXT_PUBLIC_APP_URL for OAuth/invite
+  redirects: recruit-mail-git-feature-full-stack-v1-link-bd09.vercel.app
