@@ -112,7 +112,7 @@ export function AiSendClient() {
           {modes.map((m) => (
             <button key={m.value} type="button" role="tab" aria-selected={mode === m.value}
               onClick={() => setMode(m.value)}
-              className={`rounded-full px-3 py-2.5 text-[15px] font-semibold transition ${mode === m.value ? "bg-[#1d1d1f] text-white" : "text-[#42424a] hover:bg-white/80"}`}>
+              className={`whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition sm:px-3 sm:text-[15px] ${mode === m.value ? "bg-[#1d1d1f] text-white" : "text-[#42424a] hover:bg-white/80"}`}>
               {m.label}
             </button>
           ))}

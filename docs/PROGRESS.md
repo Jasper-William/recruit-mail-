@@ -75,3 +75,24 @@ Real integrations and visual acceptance remain BLOCKED on external setup.
 4. DeepSeek key + Microsoft/Google OAuth apps; test mailboxes only.
 5. Vercel Preview (test env only), then final acceptance. Production only
    on explicit owner approval.
+
+
+## 2026-12-12 evening update (Phase 3/5/6 partial)
+- Issues #3-#30 created (22 modules + 6 P0). Correction code pushed to
+  feature/full-stack-v1 as db7d29c; PR #2 updated, still Draft.
+- Playwright E2E added with a local Supabase test double (not real
+  integration): 4 tests passed, incl. SEC-01 redirects and login->home.
+- 25 screenshots captured at 1440x900/1280x800/768x1024/390x844 in
+  docs/screenshots/ (local; binary upload to GitHub still blocked).
+  Review notes: docs/SCREENSHOT_ACCEPTANCE.md. Mobile brand/tab wrap and
+  orb strength fixed, screenshots regenerated.
+- Vercel Preview deployment READY from db7d29c:
+  https://recruit-mail-9a7f0ntwy-link-bd09.vercel.app
+  (target: preview/null). It is behind Vercel Deployment Protection, so
+  unauthenticated checks see the Vercel login wall. No env vars set, so
+  business features remain unconfigured there.
+- lint/typecheck pass; unit tests 30/30 pass.
+- Still BLOCKED on owner/external: Supabase test project, DeepSeek key,
+  Microsoft/Google OAuth apps, test mailboxes, visual ACCEPTED decision,
+  binary upload route for design reference + screenshots, production
+  approval.

@@ -33,7 +33,7 @@ body {
 }
 
 /* Ambient glass orbs matching the reference render's soft shapes. */
-.orb { position: absolute; border-radius: 9999px; pointer-events: none; }
+.orb { position: absolute; border-radius: 9999px; pointer-events: none; opacity: .55; }
 .orb-a {
   width: 62vw; height: 62vw; min-width: 560px; min-height: 560px;
   left: -24vw; bottom: -38vw;
@@ -43,7 +43,7 @@ body {
 }
 .orb-b {
   width: 54vw; height: 54vw; min-width: 500px; min-height: 500px;
-  right: -22vw; top: 16vh;
+  right: -28vw; top: 22vh;
   background: radial-gradient(circle at 38% 28%, rgba(255,255,255,.98), rgba(230,235,245,.6) 52%, rgba(212,220,236,.28));
   border: 1px solid rgba(255,255,255,.8);
   box-shadow: inset 0 2px 20px rgba(255,255,255,.95), 0 30px 80px rgba(120,130,165,.10);

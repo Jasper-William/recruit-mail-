@@ -19,15 +19,15 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
     : emailStatus === "reauth" ? "邮箱授权失效"
     : "未连接邮箱";
   return (
-    <header className="relative z-20 flex items-center justify-between px-6 pt-6 sm:px-10 lg:px-14">
-      <Link href="/" className="flex items-center gap-3" aria-label="Recruit Mail 首页">
+    <header className="relative z-20 flex items-center justify-between px-5 pt-6 sm:px-10 lg:px-14">
+      <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Recruit Mail 首页">
         <span className="logo-orb" aria-hidden />
-        <span className="text-[19px] font-semibold tracking-[-0.01em]">Recruit Mail</span>
+        <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">Recruit Mail</span>
       </Link>
-      <div className="flex items-center gap-3 sm:gap-5">
+      <div className="flex items-center gap-2.5 sm:gap-5">
         <Link
           href="/email-accounts"
-          className="glass-soft flex items-center gap-2 rounded-full py-2.5 pl-5 pr-4 text-[14px] font-medium"
+          className="glass-soft flex items-center gap-1.5 whitespace-nowrap rounded-full py-2.5 pl-4 pr-3 text-[13px] font-medium sm:gap-2 sm:pl-5 sm:pr-4 sm:text-[14px]"
           aria-label={`邮箱连接状态：${statusText}，点击管理邮箱`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
@@ -50,7 +50,7 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="用户菜单"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#e9ebf0] text-[16px] font-semibold text-[#3a3a3f] shadow-[inset_0_1px_0_rgba(255,255,255,.95)]"
+            className="flex h-10 w-10 items-center justify-center rounded-full sm:h-11 sm:w-11 bg-[#e9ebf0] text-[16px] font-semibold text-[#3a3a3f] shadow-[inset_0_1px_0_rgba(255,255,255,.95)]"
           >
             {userInitial}
           </button>
