@@ -230,8 +230,14 @@ Nothing in this round is VERIFIED on Preview yet.
   CSP connect-src fix for configured Supabase origin (88fb512).
   Real-environment: Preview READY sin1, invite QQ+Gmail VERIFIED,
   Gmail single/DeepSeek/admin login VERIFIED; bulk queue real send
-  FAILED (campaign stuck PROCESSING/QUEUED, worker never claimed) —
-  P0 fix b251bfb (sync drain, repeat-start/GET self-heal, error-code
-  logging, bulk page campaign restore) IMPLEMENTED/TESTED locally,
-  awaiting deploy + real re-test. Release status: NOT READY
-  (docs/V1_1_RELEASE_CHECKLIST.md).
+  initially FAILED (campaign stuck PROCESSING/QUEUED, worker never
+  claimed) — root cause: migration 0002 never granted execute on
+  claim_email_recipients to service_role. Fixed by self-healing drain
+  b251bfb (deployed to Preview) + migration 0005_claim_grant.sql
+  (1a77e6d) executed by owner on the test database. Re-verified
+  2026-12-13: 2-recipient campaign (QQ + Outlook) completed, provider
+  accepted 2, owner confirmed independent receipt + history. Bulk
+  sending VERIFIED, P0 closed. Release status remains NOT READY
+  pending migration 0004, Google secret rotation, owner visual
+  ACCEPTED and explicit acceptance of Outlook BLOCKED / interim
+  sender (docs/V1_1_RELEASE_CHECKLIST.md).

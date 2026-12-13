@@ -40,11 +40,11 @@ IMPLEMENTED ≠ TESTED ≠ VERIFIED ≠ ACCEPTED.
 | Outlook OAuth | IMPLEMENTED, TESTED, BLOCKED | No Microsoft tenant; never real-verified |
 | SMTP accounts | IMPLEMENTED, TESTED | No real SMTP mailbox verified yet |
 | Single send | IMPLEMENTED, TESTED, VERIFIED (Gmail) | ACCEPTED ≠ delivered, labelled as such |
-| Bulk queue | IMPLEMENTED, TESTED, **NOT VERIFIED — P0** | Real 2-recipient campaign stuck PROCESSING/QUEUED, worker never claimed (see P0-1) |
+| Bulk queue | IMPLEMENTED, TESTED, **VERIFIED** | 2026-12-13 real 2-recipient campaign (QQ + Outlook) completed, provider accepted 2, owner confirmed independent receipt + history (see P0-1, closed) |
 | CSV/XLSX import | IMPLEMENTED, TESTED | Real .xlsx file not yet verified on Preview |
 | Resume parsing (PDF/DOCX/TXT) | IMPLEMENTED, TESTED | Real-file matrix incomplete |
 | DeepSeek generation | IMPLEMENTED, TESTED, VERIFIED (JD+resume) | JD-only/resume-only/injection/timeout matrix incomplete |
-| History | IMPLEMENTED, TESTED, VERIFIED (single send) | Bulk FAILED/UNKNOWN/CANCELLED history not real-verified |
+| History | IMPLEMENTED, TESTED, VERIFIED (single + bulk accepted) | Bulk FAILED/UNKNOWN/CANCELLED history not real-verified |
 | Security headers/CSP/upload validation | IMPLEMENTED, TESTED | CSP connect-src fix 2026-12-13 (see below) |
 | Audit logging | IMPLEMENTED, TESTED | Real audit rows not inspected yet |
 | Vercel Preview | VERIFIED READY | Production NOT_STARTED, owner approval required |
@@ -52,23 +52,33 @@ IMPLEMENTED ≠ TESTED ≠ VERIFIED ≠ ACCEPTED.
 
 ## P0 issues
 
-### P0-1 Bulk queue real send stuck (2026-12-13, real environment)
+None open. P0-1 below is closed with real-environment evidence.
+
+### P0-1 Bulk queue real send stuck — CLOSED / VERIFIED (2026-12-13)
 Owner bulk-sent to 2 recipients (QQ + Outlook). Database showed campaign
 PROCESSING, recipients QUEUED with attempt_count=0 and no error, history
-empty: the worker never claimed the rows. Root cause not yet proven in
-the real environment; the `after()` drain in the start route failed
-invisibly (only a generic log line), and repeat start returned early
-without draining. Refreshing the bulk page also lost the campaign
-status (no UI recovery).
+empty: the worker never claimed the rows. Root cause proven in the real
+environment: migration 0002 revoked execute on
+`claim_email_recipients(integer, text, integer)` from
+public/anon/authenticated but never granted it to `service_role`, so
+every claim RPC from the server worker was rejected by the database.
+The `after()` drain also failed invisibly, repeat start returned early
+without draining, and refreshing the bulk page lost campaign status.
 
-Fix implemented locally (commit `b251bfb`, not yet deployed/verified):
-start route drains synchronously within a 25s budget; repeat start and
-campaign GET self-heal in-flight campaigns by draining due rows;
+Fixes: commit `b251bfb` (start route drains synchronously within a 25s
+budget; repeat start and campaign GET self-heal by draining due rows;
 drain failures log only an error code; bulk page restores the last
-campaign from localStorage and resumes polling. Atomic claim, lease,
-UNKNOWN-never-resent and ACCEPTED-never-resent semantics unchanged.
-**Bulk sending remains NOT VERIFIED until the fix is deployed and the
-2-recipient test is re-run successfully.**
+campaign from localStorage and resumes polling), deployed to Preview;
+migration `0005_claim_grant.sql` (commit `1a77e6d`) grants execute to
+`service_role`, and the owner executed the grant on the test database.
+Atomic claim, lease, UNKNOWN-never-resent and ACCEPTED-never-resent
+semantics unchanged.
+
+Re-verification 2026-12-13: the stuck 2-recipient campaign (QQ +
+Outlook) was claimed and completed — provider accepted 2, failed 0,
+pending 0 — and the owner confirmed independent receipt in both
+mailboxes and the history records. **Bulk sending is VERIFIED; P0-1
+closed.**
 
 ## P1 issues
 
@@ -109,7 +119,7 @@ screenshots were regenerated.
 
 ## External dependencies / release blockers
 
-Bulk queue re-verification after deploy (P0-1), migration 0004, Google
-secret rotation, owner visual ACCEPTED, PR #2 review/merge decision,
+Migration 0004, Google secret rotation, owner visual ACCEPTED,
+PR #2 review/merge decision,
 domain binding, production env + explicit owner approval. Outlook
 remains BLOCKED and must be disclosed, not hidden.

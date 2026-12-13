@@ -37,7 +37,7 @@ that gap is recorded, not hidden.
 | Invite email + activation (QQ) | VERIFIED | Formal HTML, logo, confirm page, set password, 2026-12-13 |
 | Invite email + activation (Gmail) | VERIFIED | After button/fallback-link fix, owner confirmed |
 | Preview speed (sin1) | VERIFIED | Owner confirmed much faster after region change |
-| Bulk queue real send | **FAILED / NOT VERIFIED (P0)** | 2 recipients stuck QUEUED, worker never claimed, no history; fix `b251bfb` implemented locally, awaiting deploy + re-test |
+| Bulk queue real send | **VERIFIED** | 2026-12-13: 2 recipients (QQ + Outlook), campaign completed, provider accepted 2; owner confirmed independent receipt + history. Root cause was migration 0002 missing `service_role` grant on claim RPC; fixed by migration 0005 executed on test DB + self-healing drain `b251bfb` |
 | Outlook OAuth | BLOCKED | No Microsoft tenant / foreign bank card |
 | SMTP mailbox send | NOT VERIFIED | No real SMTP test mailbox yet |
 | Migration 0004 AI rate limit | NOT EXECUTED | Owner SQL pending; memory fallback active |
@@ -47,6 +47,7 @@ that gap is recorded, not hidden.
 ## Status summary
 
 CODE COMPLETE for V1.1.0 scope; automated TEST COMPLETE (lint,
-typecheck, 85 unit, build, 4 E2E). INTEGRATION VERIFIED only for the
-areas marked VERIFIED above; bulk queue, Outlook, SMTP, migration 0004
-and cross-user isolation are explicitly not verified.
+typecheck, 85 unit, build, 4 E2E). INTEGRATION VERIFIED for the areas
+marked VERIFIED above, including bulk queue real send (2026-12-13);
+Outlook, SMTP, migration 0004 and cross-user isolation are explicitly
+not verified.
