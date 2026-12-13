@@ -1,0 +1,115 @@
+# Recruit Mail V1.1.0 Final Audit
+
+Date: 2026-12-13. Branch: `feature/full-stack-v1`. Scope: audit + docs +
+test re-run only; no new features, no UI redesign, no production changes,
+PR #2 not merged.
+
+Status vocabulary: IMPLEMENTED / TESTED / VERIFIED (real environment) /
+ACCEPTED (product owner) / BLOCKED / NOT_STARTED.
+IMPLEMENTED ≠ TESTED ≠ VERIFIED ≠ ACCEPTED.
+
+## Verified facts (real environment, 2026-12-13)
+
+- Vercel Preview READY at the stable branch alias
+  `recruit-mail-git-feature-full-stack-v1-link-bd09.vercel.app`, function
+  region sin1; owner confirmed it is much faster. Vercel Deployment
+  Protection was disabled by owner decision so invite links/logo load;
+  the product's own login remains the access control.
+- Supabase test project configured: Auth URL Configuration, custom SMTP
+  (interim Gmail sender), Chinese invite email template.
+- Invite flow VERIFIED end-to-end in QQ Mail and Gmail: formal HTML
+  email, logo, scanner-proof confirm page, set-password activation.
+- Admin login VERIFIED; DeepSeek JD+resume draft generation VERIFIED;
+  Gmail OAuth connect + real single send + history VERIFIED.
+- Migrations 0001–0003 executed on the test project; 0004 (AI rate
+  limit) NOT executed yet, code falls back to in-process limiting.
+- Outlook OAuth BLOCKED: no Microsoft tenant / foreign bank card.
+- Domain `linktalent.work` purchased, not yet bound.
+- Google client secret was exposed in a screenshot; rotation pending.
+
+## Module status
+
+| Module | Status | Evidence / gap |
+|---|---|---|
+| Frontend pages (home/login/bulk/AI/accounts/history/admin/invite/confirm/set-password) | IMPLEMENTED, TESTED | 25 screenshots at 4 widths; owner ACCEPTED pending |
+| Authentication / session / page guards | IMPLEMENTED, TESTED, VERIFIED | Admin login + invite activation on Preview; SEC matrix partially verified |
+| Admin invite/resend/disable/restore | IMPLEMENTED, TESTED, VERIFIED (invite+resend+activation) | Disable/restore + cross-user isolation not yet real-verified |
+| Database schema/RLS/grants/RPC (0001–0003) | IMPLEMENTED, VERIFIED (test project) | Anon denied; ordinary-user cross-read not yet real-verified |
+| AI rate limit (0004) | IMPLEMENTED, TESTED, BLOCKED on owner SQL | Memory fallback active until migration runs |
+| Gmail OAuth + send | IMPLEMENTED, TESTED, VERIFIED | Refresh/revoke/reauth not yet verified; secret rotation pending |
+| Outlook OAuth | IMPLEMENTED, TESTED, BLOCKED | No Microsoft tenant; never real-verified |
+| SMTP accounts | IMPLEMENTED, TESTED | No real SMTP mailbox verified yet |
+| Single send | IMPLEMENTED, TESTED, VERIFIED (Gmail) | ACCEPTED ≠ delivered, labelled as such |
+| Bulk queue | IMPLEMENTED, TESTED, **NOT VERIFIED — P0** | Real 2-recipient campaign stuck PROCESSING/QUEUED, worker never claimed (see P0-1) |
+| CSV/XLSX import | IMPLEMENTED, TESTED | Real .xlsx file not yet verified on Preview |
+| Resume parsing (PDF/DOCX/TXT) | IMPLEMENTED, TESTED | Real-file matrix incomplete |
+| DeepSeek generation | IMPLEMENTED, TESTED, VERIFIED (JD+resume) | JD-only/resume-only/injection/timeout matrix incomplete |
+| History | IMPLEMENTED, TESTED, VERIFIED (single send) | Bulk FAILED/UNKNOWN/CANCELLED history not real-verified |
+| Security headers/CSP/upload validation | IMPLEMENTED, TESTED | CSP connect-src fix 2026-12-13 (see below) |
+| Audit logging | IMPLEMENTED, TESTED | Real audit rows not inspected yet |
+| Vercel Preview | VERIFIED READY | Production NOT_STARTED, owner approval required |
+| Visual acceptance | TESTED (screenshots), ACCEPTED pending | Design reference PNG not in GitHub repo (binary limit) |
+
+## P0 issues
+
+### P0-1 Bulk queue real send stuck (2026-12-13, real environment)
+Owner bulk-sent to 2 recipients (QQ + Outlook). Database showed campaign
+PROCESSING, recipients QUEUED with attempt_count=0 and no error, history
+empty: the worker never claimed the rows. Root cause not yet proven in
+the real environment; the `after()` drain in the start route failed
+invisibly (only a generic log line), and repeat start returned early
+without draining. Refreshing the bulk page also lost the campaign
+status (no UI recovery).
+
+Fix implemented locally (commit `b251bfb`, not yet deployed/verified):
+start route drains synchronously within a 25s budget; repeat start and
+campaign GET self-heal in-flight campaigns by draining due rows;
+drain failures log only an error code; bulk page restores the last
+campaign from localStorage and resumes polling. Atomic claim, lease,
+UNKNOWN-never-resent and ACCEPTED-never-resent semantics unchanged.
+**Bulk sending remains NOT VERIFIED until the fix is deployed and the
+2-recipient test is re-run successfully.**
+
+## P1 issues
+
+1. Migration 0004 not executed: AI rate limit is per-instance memory
+   fallback until the owner runs the SQL and re-tests generation.
+2. Google client secret exposed in screenshot: rotate in Google Cloud,
+   update Vercel env, redeploy, delete old secret.
+3. Outlook OAuth BLOCKED (no tenant): product cannot claim Outlook
+   support as verified; revisit with a company Microsoft tenant.
+4. SMTP product connection never real-verified with a test mailbox.
+5. Cross-user data isolation (SEC-03..SEC-07, SEC-14 authenticated
+   case) not yet verified with two real accounts.
+6. Gmail refresh-token rotation/revoke/reauth/disconnect unverified.
+7. Hobby daily cron: large/backoff queue draining depends on traffic
+   (start/GET self-heal) until Pro cron or an external scheduler.
+8. Interim Gmail SMTP sender for auth mail; replace with company email
+   when found. Supabase invite template must be re-pasted after the
+   Gmail-button template update for first-invite emails.
+
+## P2 issues
+
+1. Design reference and screenshots are binary and not in the GitHub
+   repo; visual ACCEPTED decision still required from the owner.
+2. Domain `linktalent.work` purchased but unbound; binding requires
+   env/Supabase/Google redirect updates and the acceptance/merge order.
+3. AI matrix incomplete (JD-only, resume-only, tones/languages,
+   invalid JSON, timeout, prompt injection) in the real environment.
+4. XLSX merged-cell/odd-header edge cases unverified with a real file.
+5. Long client page components; split only when touched.
+
+## Small fix made during this audit
+
+E2E initially failed 3/4: CSP `connect-src` blocked the local Supabase
+test double, so login could not complete. `next.config.mjs` now also
+allows the configured `NEXT_PUBLIC_SUPABASE_URL` origin (also correct
+for self-hosted Supabase). Commit `88fb512`; E2E then passed 4/4 and
+screenshots were regenerated.
+
+## External dependencies / release blockers
+
+Bulk queue re-verification after deploy (P0-1), migration 0004, Google
+secret rotation, owner visual ACCEPTED, PR #2 review/merge decision,
+domain binding, production env + explicit owner approval. Outlook
+remains BLOCKED and must be disclosed, not hidden.

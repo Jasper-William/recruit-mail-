@@ -1,8 +1,7 @@
-import { after } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/db/supabase";
 import { getOwnedAccount } from "@/lib/email/accounts";
-import { drainQueue, refreshCampaign } from "@/lib/email/queue/process";
+import { drainQueueSafely, refreshCampaign } from "@/lib/email/queue/process";
 import { ApiError, fail, ok } from "@/lib/utils/api";
 
 export const runtime = "nodejs";
@@ -18,7 +17,19 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       .from("email_campaigns").select("*").eq("id", id).single();
     if (error || !campaign) throw new ApiError(404, "CAMPAIGN_NOT_FOUND", "发送任务不存在");
     if (campaign.user_id !== user.id) throw new ApiError(403, "FORBIDDEN", "你没有权限操作此任务");
-    if (campaign.status !== "DRAFT") return ok(campaign); // idempotent repeat start
+    if (campaign.status !== "DRAFT") {
+      // Idempotent repeat start doubles as self-heal: drain due rows in
+      // case the original worker never ran. ACCEPTED rows are never
+      // re-claimed by the queue function.
+      if (["QUEUED", "PROCESSING"].includes(campaign.status)) {
+        await drainQueueSafely(25_000, 20);
+        await refreshCampaign(id).catch(() => {});
+        const { data: fresh } = await admin
+          .from("email_campaigns").select("*").eq("id", id).single();
+        return ok(fresh ?? campaign);
+      }
+      return ok(campaign);
+    }
 
     await getOwnedAccount(user.id, campaign.sender_account_id);
     await admin.from("email_recipients").update({ status: "QUEUED" })
@@ -28,15 +39,15 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       queued_count: campaign.total_recipients,
     }).eq("id", id).eq("status", "DRAFT").select("*").single();
 
-    // Process batches after responding; the cron/internal endpoint drains
-    // anything left (e.g. after a function timeout). See docs/DEPLOYMENT.md.
-    after(async () => {
-      try {
-        await drainQueue(50_000, 20);
-      } catch { console.error("queue_batch_failed"); }
-      await refreshCampaign(id).catch(() => {});
-    });
-    return ok(updated ?? campaign);
+    // Drain synchronously within a budget so failures are visible in logs
+    // and small campaigns complete before responding. Anything left
+    // (backoff/large batches) is drained by repeat start, campaign GET
+    // self-heal, and the cron/internal endpoint.
+    await drainQueueSafely(25_000, 20);
+    await refreshCampaign(id).catch(() => {});
+    const { data: fresh } = await admin
+      .from("email_campaigns").select("*").eq("id", id).single();
+    return ok(fresh ?? updated ?? campaign);
   } catch (error) {
     return fail(error);
   }

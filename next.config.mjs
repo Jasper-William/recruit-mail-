@@ -1,5 +1,15 @@
 const isDev = process.env.NODE_ENV === "development";
 
+// Allow the configured Supabase origin explicitly (covers self-hosted and
+// local test doubles, which *.supabase.co does not match).
+let supabaseOrigin = "";
+try {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL)
+    supabaseOrigin = ` ${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin}`;
+} catch {
+  supabaseOrigin = "";
+}
+
 // Content-Security-Policy: Next.js needs inline scripts/styles for hydration
 // (and unsafe-eval + websockets only in dev for HMR). The browser Supabase
 // client talks to *.supabase.co. Everything else stays same-origin.
@@ -9,7 +19,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isDev ? " ws: http://localhost:*" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${supabaseOrigin}${isDev ? " ws: http://localhost:*" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

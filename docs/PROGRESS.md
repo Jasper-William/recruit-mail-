@@ -1,6 +1,6 @@
 # Development Progress
 
-Last updated: 2026-12-12. Status vocabulary: NOT_STARTED / IN_PROGRESS /
+Last updated: 2026-12-13 (V1.1.0 finalization audit; see docs/V1_1_FINAL_AUDIT.md). Status vocabulary: NOT_STARTED / IN_PROGRESS /
 BLOCKED / IMPLEMENTED / TESTED / VERIFIED / ACCEPTED.
 IMPLEMENTED ≠ TESTED ≠ VERIFIED ≠ ACCEPTED.
 
@@ -224,3 +224,14 @@ Nothing in this round is VERIFIED on Preview yet.
   {{ .ConfirmationURL }}). lint/typecheck pass, unit tests 13 files / 81
   passed, build pass. Awaiting push/deploy + Gmail real-click verify;
   owner must re-paste Supabase template for first-invite emails.
+
+- V1.1.0 finalization audit 2026-12-13: lint/typecheck pass, unit tests
+  14 files / 85 passed, build pass (31 routes), Playwright E2E 4/4 after
+  CSP connect-src fix for configured Supabase origin (88fb512).
+  Real-environment: Preview READY sin1, invite QQ+Gmail VERIFIED,
+  Gmail single/DeepSeek/admin login VERIFIED; bulk queue real send
+  FAILED (campaign stuck PROCESSING/QUEUED, worker never claimed) —
+  P0 fix b251bfb (sync drain, repeat-start/GET self-heal, error-code
+  logging, bulk page campaign restore) IMPLEMENTED/TESTED locally,
+  awaiting deploy + real re-test. Release status: NOT READY
+  (docs/V1_1_RELEASE_CHECKLIST.md).

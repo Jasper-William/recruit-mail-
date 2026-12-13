@@ -28,6 +28,16 @@ export function BulkSendClient() {
 
   const parsed = useMemo(() => parseRecipients(recipientsText), [recipientsText]);
 
+  // Restore the most recent campaign after a page refresh so its status
+  // and polling resume instead of disappearing.
+  useEffect(() => {
+    const lastId = window.localStorage.getItem("recruit-mail:last-campaign");
+    if (!lastId) return;
+    apiFetch<CampaignStatus>(`/api/campaigns/${lastId}`)
+      .then(setCampaign)
+      .catch(() => window.localStorage.removeItem("recruit-mail:last-campaign"));
+  }, []);
+
   useEffect(() => {
     apiFetch<EmailAccount[]>("/api/email-accounts")
       .then((list) => {
@@ -86,6 +96,7 @@ export function BulkSendClient() {
         method: "POST",
         body: JSON.stringify({ emailAccountId: accountId, subject, body, recipients: parsed.valid, idempotencyKey: idempotencyKey.current }),
       });
+      window.localStorage.setItem("recruit-mail:last-campaign", created.campaignId);
       const started = await apiFetch<CampaignStatus>(`/api/campaigns/${created.campaignId}/start`, { method: "POST", body: "{}" });
       setCampaign(started);
       idempotencyKey.current = newIdempotencyKey();

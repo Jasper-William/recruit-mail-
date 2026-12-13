@@ -11,7 +11,7 @@ npm install
 cp .env.example .env.local   # 填入真实值，切勿提交
 npm run dev
 ```
-未登录访问首页及业务页面会跳转 `/login`（P0-01 服务端页面保护）；未配置 Supabase 时业务 API 会返回 `CONFIG_MISSING`，不会伪造成功。首页视觉验收仍为 BLOCKED：尚无真实浏览器截图对照 `docs/DESIGN_REFERENCE.png`。
+未登录访问首页及业务页面会跳转 `/login`（P0-01 服务端页面保护）；未配置 Supabase 时业务 API 会返回 `CONFIG_MISSING`，不会伪造成功。V1.1.0 状态见 `docs/V1_1_FINAL_AUDIT.md`：Preview 已 READY，邀请/Gmail 单发/DeepSeek 已真实验证，批量队列真实发送待修复部署后复测，视觉 ACCEPTED 待负责人确认。
 
 ## 检查
 ```bash
@@ -22,4 +22,4 @@ npm run build
 ```
 
 ## 文档
-见 `docs/`：PRD、ARCHITECTURE、DATABASE_SCHEMA、API_CONTRACT、SECURITY、TEST_PLAN、PROGRESS、RISKS、HANDOFF、DEPLOYMENT、OAUTH_SETUP、EMAIL_PROVIDER_SETUP。
+见 `docs/`：PRD、ARCHITECTURE、DATABASE_SCHEMA、API_CONTRACT、SECURITY、TEST_PLAN、PROGRESS、RISKS、HANDOFF、DEPLOYMENT、OAUTH_SETUP、EMAIL_PROVIDER_SETUP、V1_1_FINAL_AUDIT、V1_1_TEST_REPORT、V1_1_VISUAL_ACCEPTANCE、V1_1_RELEASE_CHECKLIST。

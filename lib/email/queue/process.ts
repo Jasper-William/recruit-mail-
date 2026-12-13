@@ -146,6 +146,22 @@ export async function drainQueue(budgetMs = 50_000, batchSize = 20) {
   return total;
 }
 
+/**
+ * Drain with visible failure logging. Only the error code/name is logged,
+ * never recipient addresses, bodies, or credentials. Returns null on
+ * failure so callers can still respond with current campaign state; the
+ * next start/GET/cron drain retries due rows.
+ */
+export async function drainQueueSafely(budgetMs = 25_000, batchSize = 20) {
+  try {
+    return await drainQueue(budgetMs, batchSize);
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? (err as Error)?.name ?? "UNKNOWN";
+    console.error("queue_drain_failed", code);
+    return null;
+  }
+}
+
 export async function refreshCampaign(campaignId: string) {
   const admin = supabaseAdmin();
   const { data: rows } = await admin

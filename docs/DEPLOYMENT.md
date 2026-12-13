@@ -2,7 +2,7 @@
 
 ## Preview first
 1. Repo already exists: private GitHub `Jasper-William/recruit-mail-` (trailing hyphen kept by owner decision), Draft PR #2 open — do not merge without owner acceptance. Push correction commits to `feature/full-stack-v1` only.
-2. Vercel project `recruit-mail` already created and linked to the repo. No Preview deployment yet; do not connect a Production domain.
+2. Vercel project `recruit-mail` linked; Preview READY at the stable branch alias (sin1). Do not connect a Production domain without owner approval.
 3. Set Preview environment variables from `.env.example` (separate Supabase project from Production).
 4. Run `supabase/migrations/0001_init.sql` then `0002_queue_lease_history.sql` on the Preview database.
 5. Register OAuth redirect URIs for the Preview URL (Microsoft/Google consoles).
@@ -23,7 +23,7 @@ On Hobby, use an external scheduler with the same header, or rely on `after()` b
 ## Production gate
 Owner approval required for: production domain switch, production DB migration, real-candidate sending, paid plan upgrades. Output the PRD §19.4 checklist before requesting approval.
 
-## Admin invite flow (owner-side Supabase config, NOT yet verified)
+## Admin invite flow (VERIFIED 2026-12-13 in QQ Mail and Gmail)
 Code flow: admin invites in `/admin/users` (email + role) ->
 `inviteUserByEmail` with `redirectTo = NEXT_PUBLIC_APP_URL + /auth/callback`
 -> profile created as INVITED -> invitee clicks email link -> callback
@@ -43,10 +43,12 @@ Configuration) or invite links will fall back to the Site URL:
   inviting many colleagues, or invite emails may be delayed/dropped.
 - Invite links expire (Auth OTP expiry setting); admins can use
   "重发邀请" in `/admin/users` for still-INVITED users.
-Status: IMPLEMENTED + unit TESTED only. Real invite email delivery and
-activation have NOT been VERIFIED yet.
+Status: VERIFIED 2026-12-13. Supabase URL Configuration, interim Gmail
+custom SMTP and the Chinese template are configured; formal HTML email,
+logo, scanner-proof confirm page and set-password activation passed in
+QQ Mail and Gmail. Re-paste the updated template for first-invite emails.
 
-## Custom SMTP for auth email (owner-side config, NOT yet configured)
+## Custom SMTP for auth email (interim Gmail sender configured; replace with company email when found)
 Goal: invite emails come from Recruit Mail instead of
 `Supabase Auth <noreply@mail.app.supabase.io>`, with the Chinese
 template in `docs/EMAIL_TEMPLATES.md`.
