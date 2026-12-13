@@ -24,10 +24,18 @@ export function AdminUsersClient() {
     try {
       await apiFetch("/api/admin/users", { method: "POST", body: JSON.stringify({ email: email.trim(), role }) });
       setEmail("");
-      setNotice("用户已创建，邀请邮件已通过认证服务发送。用户将自行设置密码。");
+      setNotice("邀请邮件已发送。对方点击邮件链接设置密码后即可登录；未收到可在列表里重发邀请。");
       load();
     } catch (e) { setError(e instanceof Error ? e.message : "创建失败"); }
     finally { setBusy(false); }
+  }
+
+  async function resendInvite(user: AdminUser) {
+    setError(""); setNotice("");
+    try {
+      await apiFetch("/api/admin/users/resend-invite", { method: "POST", body: JSON.stringify({ userId: user.id }) });
+      setNotice(`邀请邮件已重新发送至 ${user.email}。请提醒对方查收（包括垃圾邮件），链接有有效期，过期可再次重发。`);
+    } catch (e) { setError(e instanceof Error ? e.message : "重发失败"); }
   }
 
   async function setStatus(user: AdminUser, status: "ACTIVE" | "DISABLED") {
@@ -68,12 +76,17 @@ export function AdminUsersClient() {
                   <tr key={u.id} className="border-b border-white/70">
                     <td className="py-3.5 pr-4">{u.email}</td>
                     <td className="py-3.5 pr-4">{u.role === "ADMIN" ? "管理员" : "普通用户"}</td>
-                    <td className="py-3.5 pr-4 font-medium">{{ INVITED: "已邀请", ACTIVE: "正常", DISABLED: "已停用" }[u.status] || u.status}</td>
+                    <td className="py-3.5 pr-4 font-medium">{{ INVITED: "已邀请（待激活）", ACTIVE: "正常", DISABLED: "已停用" }[u.status] || u.status}</td>
                     <td className="py-3.5 pr-4 whitespace-nowrap">{new Date(u.created_at).toLocaleString("zh-CN")}</td>
                     <td className="py-3.5">
-                      {u.status === "DISABLED"
-                        ? <button className="btn-ghost !px-4 !py-2 text-[14px]" type="button" onClick={() => setStatus(u, "ACTIVE")}>恢复</button>
-                        : <button className="btn-ghost !px-4 !py-2 text-[14px]" type="button" onClick={() => setStatus(u, "DISABLED")}>停用</button>}
+                      <span className="flex flex-wrap gap-2">
+                        {u.status === "INVITED" && (
+                          <button className="btn-ghost !px-4 !py-2 text-[14px]" type="button" onClick={() => resendInvite(u)}>重发邀请</button>
+                        )}
+                        {u.status === "DISABLED"
+                          ? <button className="btn-ghost !px-4 !py-2 text-[14px]" type="button" onClick={() => setStatus(u, "ACTIVE")}>恢复</button>
+                          : <button className="btn-ghost !px-4 !py-2 text-[14px]" type="button" onClick={() => setStatus(u, "DISABLED")}>停用</button>}
+                      </span>
                     </td>
                   </tr>
                 ))}

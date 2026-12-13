@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
+import { mailboxStatusFor, type MailboxStatus } from "@/lib/email/status";
 import { supabaseServer, supabaseAdmin } from "@/lib/db/supabase";
 import { ApiError } from "@/lib/utils/api";
 import { env } from "@/lib/utils/env";
@@ -16,7 +18,9 @@ export interface SessionUser {
  * Role/status always come from the database, never from client input.
  * Returns null when there is no valid session/profile (page rendering).
  */
-export async function getSessionProfile(): Promise<SessionUser | null> {
+// React cache(): one auth+profile lookup per request even when both a page
+// guard (e.g. requirePageAdmin) and PageShell ask for the session.
+export const getSessionProfile = cache(async (): Promise<SessionUser | null> => {
   if (!env.isSupabaseConfigured() || !env.isServiceRoleConfigured()) return null;
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.getUser();
@@ -27,7 +31,7 @@ export async function getSessionProfile(): Promise<SessionUser | null> {
     .eq("id", data.user.id)
     .single();
   return (profile as SessionUser) ?? null;
-}
+});
 
 /** API guard: only ACTIVE accounts may use business APIs. */
 export async function requireUser(): Promise<SessionUser> {
@@ -69,6 +73,32 @@ export async function requirePageUser(): Promise<SessionUser> {
   if (target || !profile) redirect(target ?? "/login");
   return profile;
 }
+
+/**
+ * Page guard + header mailbox state in one pass. After the auth check,
+ * profile and mailbox queries run in parallel (both keyed by user id),
+ * saving one Supabase round trip per page render. Mailbox data is only
+ * returned for ACTIVE users; others are redirected as in requirePageUser.
+ */
+export const requirePageUserWithMailbox = cache(
+  async (): Promise<{ user: SessionUser; mailbox: MailboxStatus }> => {
+    if (!env.isSupabaseConfigured() || !env.isServiceRoleConfigured()) redirect("/login");
+    const supabase = await supabaseServer();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) redirect("/login");
+    const [{ data: profile }, mailbox] = await Promise.all([
+      supabaseAdmin()
+        .from("profiles")
+        .select("id,email,role,status")
+        .eq("id", data.user.id)
+        .single(),
+      mailboxStatusFor(data.user.id),
+    ]);
+    const target = pageRedirectFor((profile?.status as ProfileStatus) ?? null);
+    if (target || !profile) redirect(target ?? "/login");
+    return { user: profile as SessionUser, mailbox };
+  },
+);
 
 /** Page guard for admin pages: ACTIVE ADMIN or redirect home/login. */
 export async function requirePageAdmin(): Promise<SessionUser> {

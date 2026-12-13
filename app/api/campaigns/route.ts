@@ -18,18 +18,20 @@ export async function POST(request: Request) {
     if (!parsed.success)
       throw new ApiError(400, "VALIDATION_ERROR", parsed.error.issues[0]?.message || "请检查输入内容");
     const input = parsed.data;
-    const account = await getOwnedAccount(user.id, input.emailAccountId);
-
+    const result = parseRecipients(input.recipients);
     const admin = supabaseAdmin();
-    const { data: existing } = await admin
-      .from("email_campaigns").select("*")
-      .eq("user_id", user.id).eq("idempotency_key", input.idempotencyKey).maybeSingle();
+    // Independent lookups run in parallel: one round trip instead of three.
+    const [account, { data: existing }, suppressed] = await Promise.all([
+      getOwnedAccount(user.id, input.emailAccountId),
+      admin
+        .from("email_campaigns").select("*")
+        .eq("user_id", user.id).eq("idempotency_key", input.idempotencyKey).maybeSingle(),
+      checkSuppression(result.valid),
+    ]);
     if (existing) {
       return ok({ campaignId: existing.id, status: existing.status, totalRecipients: existing.total_recipients, deduplicated: true });
     }
 
-    const result = parseRecipients(input.recipients);
-    const suppressed = await checkSuppression(result.valid);
     const sendable = result.valid.filter((e) => !suppressed.has(e));
     const max = Number(process.env.BULK_MAX_RECIPIENTS || 500);
     if (sendable.length === 0) throw new ApiError(400, "NO_VALID_RECIPIENTS", "没有可发送的有效收件人");

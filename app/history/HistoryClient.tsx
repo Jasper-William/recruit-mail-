@@ -3,19 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/layout/Notice";
 import { apiFetch } from "@/components/ui/client-api";
+import { MESSAGE_STATUS_LABELS, SENDING_TYPE_LABELS, errorHint, formatDateTime, messageStatusLabel, sendingTypeLabel } from "@/lib/email/labels";
 
 interface HistoryItem {
   id: string; created_at: string; sent_at: string | null; sending_type: string;
-  recipient_email: string; subject: string; status: string; error_message: string | null;
+  recipient_email: string; subject: string; status: string; error_code: string | null; error_message: string | null;
   email_accounts?: { email_address: string } | null;
 }
 interface HistoryPage { items: HistoryItem[]; page: number; pageSize: number; total: number }
 
-const STATUS: Record<string, string> = {
-  QUEUED: "已排队", PROCESSING: "处理中", ACCEPTED: "服务商已接受",
-  FAILED: "发送失败", CANCELLED: "已取消", UNKNOWN: "结果不确定，需人工检查",
-};
-const TYPE: Record<string, string> = { MANUAL: "单独发送", AI_ASSISTED: "AI 生成后发送", BULK: "批量发送" };
+const STATUS = MESSAGE_STATUS_LABELS;
+const TYPE = SENDING_TYPE_LABELS;
 
 export function HistoryClient() {
   const [data, setData] = useState<HistoryPage | null>(null);
@@ -60,12 +58,15 @@ export function HistoryClient() {
             <tbody>
               {(data?.items ?? []).map((item) => (
                 <tr key={item.id} className="border-b border-white/70 align-top">
-                  <td className="py-3.5 pr-4 whitespace-nowrap">{new Date(item.sent_at || item.created_at).toLocaleString("zh-CN")}</td>
-                  <td className="py-3.5 pr-4 whitespace-nowrap">{TYPE[item.sending_type] || item.sending_type}</td>
+                  <td className="py-3.5 pr-4 whitespace-nowrap">{formatDateTime(item.sent_at || item.created_at)}
+                    <span className="block text-[12px] text-[#8a8a92]">{item.sent_at ? "服务商接受时间" : "创建时间"} · 创建 {formatDateTime(item.created_at)}</span></td>
+                  <td className="py-3.5 pr-4 whitespace-nowrap">{sendingTypeLabel(item.sending_type)}</td>
                   <td className="py-3.5 pr-4">{item.email_accounts?.email_address || "—"}</td>
                   <td className="py-3.5 pr-4">{item.recipient_email}</td>
-                  <td className="py-3.5 pr-4">{item.subject}{item.error_message && <span className="block text-[13px] text-red-700">{item.error_message}</span>}</td>
-                  <td className="py-3.5 whitespace-nowrap font-medium">{STATUS[item.status] || item.status}</td>
+                  <td className="py-3.5 pr-4">{item.subject}
+                    {errorHint(item.error_code) && <span className="block text-[13px] text-red-700">{errorHint(item.error_code)}</span>}
+                    {item.error_message && <span className="block text-[13px] text-[#8a8a92]">{item.error_message}</span>}</td>
+                  <td className="py-3.5 whitespace-nowrap font-medium">{messageStatusLabel(item.status)}</td>
                 </tr>
               ))}
             </tbody>

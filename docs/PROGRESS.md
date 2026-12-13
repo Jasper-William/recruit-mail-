@@ -111,3 +111,85 @@ Real integrations and visual acceptance remain BLOCKED on external setup.
   Auth is now VERIFIED for admin login; invite/RLS cross-user still pending.
 - Stable Preview branch alias set as NEXT_PUBLIC_APP_URL for OAuth/invite
   redirects: recruit-mail-git-feature-full-stack-v1-link-bd09.vercel.app
+- DeepSeek real integration VERIFIED 2026-12-12 by owner on Preview:
+  JD+resume draft generated, editable, anti-fabrication warnings shown,
+  no auto-send. (Resume content not recorded.)
+- Outlook OAuth BLOCKED 2026-12-12: owner personal Outlook account has no
+  Microsoft tenant and no foreign bank card for Azure free signup.
+  Code remains IMPLEMENTED_BUT_NOT_VERIFIED; revisit with a company
+  tenant or other approved route. Proceeding with Gmail + SMTP first.
+- Gmail OAuth VERIFIED (connect) 2026-12-12 by owner on Preview:
+  mailbox connected as default sender. Real send test next.
+  Note: client secret was exposed in an owner screenshot; rotate after
+  send verification.
+- Gmail real send VERIFIED 2026-12-12 by owner: AI draft sent via
+  connected Gmail to owner's own Outlook mailbox, received; history
+  checked by owner. Core chain login -> AI draft -> Gmail send ->
+  history is now VERIFIED on Preview.
+
+## 2026-12-12 night improvement round (local commits, not pushed/deployed)
+Status below is IMPLEMENTED + unit TESTED only unless stated otherwise.
+Nothing in this round is VERIFIED on Preview yet.
+- XLSX recipient import (`b2d3594`): bulk page accepts .xlsx and .csv
+  (2MB cap, 10000-row cap), finds email/邮箱 column or first column,
+  reuses dedupe/valid/invalid accounting. Parser: `read-excel-file`
+  (MIT, actively maintained, much smaller than exceljs), dynamically
+  imported so it stays out of the initial bundle (separate ~84KB chunk
+  in build output). Row-parsing unit tests added. Real .xlsx file
+  verification still pending owner test.
+- DB-backed AI rate limit (`656adb2`): migration
+  `0004_ai_rate_limit.sql` (ai_generation_events, RLS on, no client
+  grants/policies, atomic claim_ai_generation RPC with advisory lock).
+  Server claims a slot per generation, 429 over the hourly limit.
+  IMPORTANT: migration 0004 has NOT been run on the real Supabase
+  project yet; code safely falls back to the in-process limiter on any
+  DB error so Preview AI generation keeps working. Owner action: run
+  migration 0004 in Supabase SQL Editor, then re-test generation.
+- Security hardening (`dbb491c`): CSP + X-Content-Type-Options +
+  X-Frame-Options DENY + Referrer-Policy + Permissions-Policy on all
+  routes, X-Powered-By removed; verified in local production server
+  response headers. Upload validation strengthened: empty/oversized,
+  binary-disguised-as-txt, fake PDF/DOCX structure, DOCX zip-expansion
+  cap (20MB uncompressed), parser errors return 400, per-user extract
+  rate limit, content-length precheck.
+- History/bulk detail (`68d1af9`): shared Chinese status labels
+  (ACCEPTED = 服务商已接受, never "delivered"), error-code hints,
+  created vs accepted times in history, campaign status label,
+  attempt count / last attempt / failure reason in bulk task detail.
+  No new tracking fields.
+- Performance (`277f934`, `cbb8590`): functions were running in iad1
+  (US East) while users are in China and Supabase is in Singapore or
+  Tokyo (exact region unconfirmed); `vercel.json` now pins
+  `regions: ["sin1"]` — NOT deployed yet, verify region + latency
+  after next deployment, remove if Hobby plan rejects it, consider
+  hnd1 if Supabase turns out to be Tokyo. Session profile is
+  request-cached (admin page no longer double-looks-up auth), profile
+  + mailbox queries run in parallel, campaign-create and single-send
+  independent lookups run in parallel, business pages have a loading
+  skeleton (homepage keeps its 307 login redirect).
+- Admin invite completeness (`9b9da02`): resend-invite endpoint +
+  button for INVITED users (admin-only, audited, rate-limited),
+  INVITED shown as 已邀请（待激活）. Invite redirectTo already used
+  NEXT_PUBLIC_APP_URL + /auth/callback. Supabase dashboard config
+  (Site URL / Redirect URLs / disable public sign-ups / custom SMTP
+  for auth mail) documented in docs/DEPLOYMENT.md; real invite email
+  delivery + activation NOT VERIFIED yet.
+- Full verification 2026-12-12 night: lint pass, typecheck pass,
+  unit tests 10 files / 62 passed, build pass (incl. new
+  /api/admin/users/resend-invite route), local production server:
+  /login 200 with security headers, / 307 -> /login.
+- Formal invite accept page (owner-requested): /auth/set-password is now
+  a branded invite page (logo, 你被邀请加入 Recruit Mail, invited email
+  from server profile, product intro, 3 steps, password rules, loading +
+  success state, mobile-safe); invalid/expired invite links land on
+  /auth/invite-invalid (generic, no account-existence leak, resend
+  guidance + login entry) instead of silently bouncing to /login.
+  Chinese invite email template prepared in docs/EMAIL_TEMPLATES.md;
+  custom SMTP steps in docs/DEPLOYMENT.md. IMPLEMENTED + unit TESTED
+  (68 tests); Supabase template/SMTP config and real invite activation
+  NOT VERIFIED yet.
+- Invite email template updated to owner copy "欢迎加入 Link-HR 工作台
+  V1.0 / 祝您工作顺利 — Josiah · Calloway" with page-like table layout,
+  inline styles only, no external assets; invite accept page echoes the
+  welcome line. Template paste + custom SMTP in Supabase still pending,
+  NOT VERIFIED.

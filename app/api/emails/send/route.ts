@@ -17,17 +17,20 @@ export async function POST(request: Request) {
       throw new ApiError(400, "VALIDATION_ERROR", parsed.error.issues[0]?.message || "请检查输入内容");
     const input = parsed.data;
     const recipient = normalizeEmail(input.recipientEmail);
-    if ((await checkSuppression([recipient])).has(recipient))
-      throw new ApiError(400, "RECIPIENT_SUPPRESSED", "该收件人在拒绝联系名单中，不能发送");
-
     const admin = supabaseAdmin();
+    // Independent lookups run in parallel: suppression, idempotency, account.
+    const [suppressed, { data: existing }, account] = await Promise.all([
+      checkSuppression([recipient]),
+      admin
+        .from("email_messages").select("*")
+        .eq("user_id", user.id).eq("idempotency_key", input.idempotencyKey).maybeSingle(),
+      getOwnedAccount(user.id, input.emailAccountId),
+    ]);
+    if (suppressed.has(recipient))
+      throw new ApiError(400, "RECIPIENT_SUPPRESSED", "该收件人在拒绝联系名单中，不能发送");
     // Idempotency: a repeated submit with the same key returns the first result.
-    const { data: existing } = await admin
-      .from("email_messages").select("*")
-      .eq("user_id", user.id).eq("idempotency_key", input.idempotencyKey).maybeSingle();
     if (existing) return ok({ status: existing.status, messageId: existing.id, deduplicated: true });
 
-    const account = await getOwnedAccount(user.id, input.emailAccountId);
     const { data: record, error: insertError } = await admin.from("email_messages").insert({
       user_id: user.id, email_account_id: account.id, recipient_email: recipient,
       subject: input.subject, sending_type: input.source, status: "PROCESSING",

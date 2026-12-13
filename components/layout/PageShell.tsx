@@ -1,5 +1,4 @@
-import { requirePageUser } from "@/lib/auth/session";
-import { mailboxStatusFor } from "@/lib/email/status";
+import { requirePageUserWithMailbox } from "@/lib/auth/session";
 import { TopBar } from "./TopBar";
 
 export { Notice } from "./Notice";
@@ -18,8 +17,7 @@ export async function PageShell({
   description?: string;
   children: React.ReactNode;
 }) {
-  const user = await requirePageUser();
-  const email = await mailboxStatusFor(user.id);
+  const { user, mailbox: email } = await requirePageUserWithMailbox();
   return (
     <main className="relative min-h-screen overflow-hidden">
       <div className="orb orb-a" aria-hidden />

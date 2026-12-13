@@ -16,7 +16,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       throw new ApiError(403, "FORBIDDEN", "你没有权限查看此任务");
     const { data: recipients } = await admin
       .from("email_recipients")
-      .select("id,recipient_email,status,attempt_count,last_error_message,accepted_at")
+      .select("id,recipient_email,status,attempt_count,last_error_code,last_error_message,accepted_at,last_attempt_at,next_attempt_at")
       .eq("campaign_id", id).order("created_at").limit(200);
     return ok({ ...campaign, recipients: recipients ?? [] });
   } catch (error) {

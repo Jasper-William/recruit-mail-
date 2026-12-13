@@ -4,11 +4,15 @@ import { SetPasswordForm } from "./SetPasswordForm";
 
 export const dynamic = "force-dynamic";
 
-/** First-login activation page: only INVITED profiles may stay here. */
+/**
+ * Formal invite-accept page: only INVITED profiles may stay here.
+ * The invited email comes from the server-side profile, never from
+ * client-supplied parameters.
+ */
 export default async function SetPasswordPage() {
   const profile = await getSessionProfile();
-  if (!profile) redirect("/login");
+  if (!profile) redirect("/auth/invite-invalid");
   if (profile.status === "ACTIVE") redirect("/");
   if (profile.status === "DISABLED") redirect("/login?disabled=1");
-  return <SetPasswordForm />;
+  return <SetPasswordForm email={profile.email} />;
 }

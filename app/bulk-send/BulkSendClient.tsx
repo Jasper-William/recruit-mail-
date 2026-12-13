@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Notice } from "@/components/layout/Notice";
 import { apiFetch, newIdempotencyKey, type EmailAccount } from "@/components/ui/client-api";
-import { parseRecipients, parseCsvRecipients } from "@/lib/validation/recipients";
+import { parseRecipients, parseCsvRecipients, parseRecipientRows, type RecipientParseResult } from "@/lib/validation/recipients";
+import { campaignStatusLabel, errorHint, formatDateTime, messageStatusLabel } from "@/lib/email/labels";
 
 interface CampaignStatus {
   id: string; status: string; total_recipients: number;
   accepted_count: number; failed_count: number; queued_count: number; cancelled_count: number;
-  recipients?: { id: string; recipient_email: string; status: string; last_error_message: string | null }[];
+  recipients?: { id: string; recipient_email: string; status: string; attempt_count?: number; last_error_code?: string | null; last_error_message: string | null; accepted_at?: string | null; last_attempt_at?: string | null; next_attempt_at?: string | null }[];
 }
 
 export function BulkSendClient() {
@@ -46,14 +47,31 @@ export function BulkSendClient() {
     return () => clearInterval(timer);
   }, [campaign]);
 
-  async function onCsv(file: File) {
-    setError("");
+  async function onImportFile(file: File) {
+    setError(""); setNotice("");
     if (file.size > 2 * 1024 * 1024) { setError("文件过大，请控制在 2MB 以内。"); return; }
-    if (!file.name.toLowerCase().endsWith(".csv")) { setError("当前支持 CSV 导入，Excel 请先另存为 CSV。"); return; }
-    const text = await file.text();
-    const result = parseCsvRecipients(text);
-    setRecipientsText((prev) => [prev, ...result.valid, ...result.invalid].filter(Boolean).join("\n"));
-    setNotice(`CSV 解析完成：有效 ${result.valid.length}，重复 ${result.duplicates.length}，无效 ${result.invalid.length}。`);
+    const name = file.name.toLowerCase();
+    const isCsv = name.endsWith(".csv");
+    const isXlsx = name.endsWith(".xlsx");
+    if (!isCsv && !isXlsx) { setError("仅支持导入 .xlsx 或 .csv 文件。"); return; }
+    try {
+      let result: RecipientParseResult;
+      if (isCsv) {
+        result = parseCsvRecipients(await file.text());
+      } else {
+        // Dynamic import: the xlsx parser only loads when a user actually
+        // imports an Excel file, keeping it out of the initial page bundle.
+        const { readSheet } = await import("read-excel-file/browser");
+        const rows = await readSheet(file);
+        if (rows.length > 10000) { setError("文件行数过多，请控制在 10000 行以内。"); return; }
+        result = parseRecipientRows(rows);
+      }
+      if (result.total === 0) { setError("文件中没有找到收件人，请确认包含邮箱列或第一列为邮箱。"); return; }
+      setRecipientsText((prev) => [prev, ...result.valid, ...result.invalid].filter(Boolean).join("\n"));
+      setNotice(`${isXlsx ? "Excel" : "CSV"} 解析完成：有效 ${result.valid.length}，重复 ${result.duplicates.length}，无效 ${result.invalid.length}。`);
+    } catch {
+      setError("文件解析失败，请确认文件未损坏，且为标准 .xlsx / .csv 格式。");
+    }
   }
 
   async function onSend() {
@@ -125,8 +143,8 @@ export function BulkSendClient() {
           </label>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label className="btn-ghost cursor-pointer !px-5 !py-2.5 text-[14px]">
-              导入 CSV
-              <input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && onCsv(e.target.files[0])} />
+              导入 Excel / CSV
+              <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onImportFile(f); }} />
             </label>
             <p className="text-[14px] text-[#6e6e73]" aria-live="polite">
               输入 {parsed.total} · 有效 {parsed.valid.length} · 重复 {parsed.duplicates.length} · 无效 {parsed.invalid.length}
@@ -155,7 +173,7 @@ export function BulkSendClient() {
 
         {campaign && (
           <div className="rounded-3xl bg-white/55 px-6 py-5 text-[15px]" aria-live="polite">
-            <p className="font-semibold">任务状态：{campaign.status}</p>
+            <p className="font-semibold">任务状态：{campaignStatusLabel(campaign.status)}</p>
             <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e3e6ee]">
               <div className="h-full rounded-full bg-[#1d1d1f] transition-all" style={{ width: `${campaign.total_recipients ? Math.round((done / campaign.total_recipients) * 100) : 0}%` }} />
             </div>
@@ -169,7 +187,13 @@ export function BulkSendClient() {
             {(campaign.recipients ?? []).filter((r) => r.status === "FAILED" || r.status === "UNKNOWN").length > 0 && (
               <ul className="mt-4 space-y-1.5 text-[14px] text-[#42424a]">
                 {(campaign.recipients ?? []).filter((r) => r.status === "FAILED" || r.status === "UNKNOWN").slice(0, 20).map((r) => (
-                  <li key={r.id}>{r.recipient_email} · {r.status === "UNKNOWN" ? "结果不确定" : "失败"}{r.last_error_message ? ` · ${r.last_error_message}` : ""}</li>
+                  <li key={r.id}>
+                    {r.recipient_email} · {messageStatusLabel(r.status)}
+                    {typeof r.attempt_count === "number" && r.attempt_count > 0 ? ` · 已尝试 ${r.attempt_count} 次` : ""}
+                    {r.last_attempt_at ? ` · 最近尝试 ${formatDateTime(r.last_attempt_at)}` : ""}
+                    {errorHint(r.last_error_code) ? <span className="block text-red-700">{errorHint(r.last_error_code)}</span> : null}
+                    {r.last_error_message ? <span className="block text-[#8a8a92]">{r.last_error_message}</span> : null}
+                  </li>
                 ))}
               </ul>
             )}

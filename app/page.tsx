@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { TopBar } from "@/components/layout/TopBar";
-import { requirePageUser } from "@/lib/auth/session";
-import { mailboxStatusFor } from "@/lib/email/status";
+import { requirePageUserWithMailbox } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Page-level login protection (P0-01): only ACTIVE users see the homepage.
-  const user = await requirePageUser();
-  const email = await mailboxStatusFor(user.id);
+  const { user, mailbox: email } = await requirePageUserWithMailbox();
 
   return (
     <main className="relative min-h-screen overflow-hidden">

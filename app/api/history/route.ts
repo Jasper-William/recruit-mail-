@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const admin = supabaseAdmin();
     let query = admin
       .from("email_messages")
-      .select("id,created_at,sent_at,sending_type,recipient_email,subject,status,error_message,campaign_id,email_accounts(email_address)", { count: "exact" })
+      .select("id,created_at,sent_at,sending_type,recipient_email,subject,status,error_code,error_message,campaign_id,email_accounts(email_address)", { count: "exact" })
       .order("created_at", { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1);
     // Ordinary users only ever see their own records; admins may see all.

@@ -45,7 +45,7 @@ describe("page-level login protection structure (P0-01/P0-02)", () => {
   it("PageShell loads real user and mailbox state, never hardcoded", () => {
     const shell = read("components/layout/PageShell.tsx");
     expect(shell).toContain("requirePageUser");
-    expect(shell).toContain("mailboxStatusFor");
+    expect(shell).toContain("requirePageUserWithMailbox"); // real user + mailbox, loaded in parallel
     expect(shell).not.toContain('emailStatus="none"');
   });
 
