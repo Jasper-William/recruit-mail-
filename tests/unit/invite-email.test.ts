@@ -26,6 +26,22 @@ describe("invite email template", () => {
     // link is HTML-escaped in href (& -> &amp;)
     expect(invite.html).toContain('href="https://example.supabase.co/auth/v1/verify?token=abc&amp;type=magiclink&amp;redirect_to=x"');
     expect(invite.html).not.toContain('href="https://example.supabase.co/auth/v1/verify?token=abc&type=');
+    // Gmail button fix: opens in a new tab, with a copyable fallback link below
+    expect(invite.html).toContain('target="_blank" rel="noopener"');
+    expect(invite.html).toContain("按钮打不开？复制链接到浏览器打开：");
+    expect(invite.html).toContain("word-break:break-all");
+    const escaped =
+      "https://example.supabase.co/auth/v1/verify?token=abc&amp;type=magiclink&amp;redirect_to=x";
+    // button href + fallback href + fallback link text
+    expect(invite.html.split(escaped)).toHaveLength(4);
+  });
+
+  it("docs Supabase template mirrors target + fallback link row", () => {
+    const docs = read("docs/EMAIL_TEMPLATES.md");
+    expect(docs).toContain('<a href="{{ .ConfirmationURL }}" target="_blank" rel="noopener"');
+    expect(docs).toContain("按钮打不开？复制链接到浏览器打开：");
+    expect(docs).toContain("word-break:break-all");
+    expect(docs).toContain('>{{ .ConfirmationURL }}</a>');
   });
 
   it("escapes quotes/angle brackets in the link and trims appUrl slash", () => {

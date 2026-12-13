@@ -216,3 +216,11 @@ Nothing in this round is VERIFIED on Preview yet.
   formal failure state. lint/typecheck pass, unit tests 13 files / 80
   passed, build pass (incl. /auth/confirm). Awaiting push/deploy + real
   resend verify.
+- Invite email Gmail button fix IMPLEMENTED/TESTED 2026-12-13: QQ mailbox
+  invite flow verified by owner; Gmail button click did nothing. Invite
+  HTML button now target="_blank" rel="noopener" with a fallback row
+  「按钮打不开？复制链接到浏览器打开：」 + full clickable break-all link
+  below; docs/EMAIL_TEMPLATES.md Supabase template synced (href/text
+  {{ .ConfirmationURL }}). lint/typecheck pass, unit tests 13 files / 81
+  passed, build pass. Awaiting push/deploy + Gmail real-click verify;
+  owner must re-paste Supabase template for first-invite emails.

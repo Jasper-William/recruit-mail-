@@ -45,7 +45,13 @@ QQ 邮箱 / Apple Mail）兼容。
         </tr>
         <tr>
           <td align="center" style="padding:28px 40px 4px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif">
-            <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#1d1d1f;color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:999px;font-size:15px;font-weight:600">开始使用</a>
+            <a href="{{ .ConfirmationURL }}" target="_blank" rel="noopener" style="display:inline-block;background-color:#1d1d1f;color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:999px;font-size:15px;font-weight:600">开始使用</a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 40px 0;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif">
+            <p style="margin:0;font-size:12px;line-height:1.7;color:#8a8a92">按钮打不开？复制链接到浏览器打开：</p>
+            <p style="margin:4px 0 0;font-size:12px;line-height:1.6;word-break:break-all"><a href="{{ .ConfirmationURL }}" target="_blank" rel="noopener" style="color:#6e6e73;text-decoration:underline;word-break:break-all">{{ .ConfirmationURL }}</a></p>
           </td>
         </tr>
         <tr>
