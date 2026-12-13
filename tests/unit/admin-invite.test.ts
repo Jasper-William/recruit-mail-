@@ -24,6 +24,27 @@ describe("admin invite flow", () => {
     expect(route).toContain("checkRateLimit");
   });
 
+
+  it("resend falls back to generateLink + admin mailbox on email_exists, link never logged", () => {
+    const route = read("app/api/admin/users/resend-invite/route.ts");
+    expect(route).toContain('inviteError.code !== "email_exists"');
+    expect(route).toContain("generateLink({");
+    expect(route).toContain('type: "invite"');
+    expect(route).toContain("providerForAccount(account)");
+    expect(route).toContain('.eq("connection_status", "CONNECTED")');
+    expect(route).toContain("欢迎加入 Link-HR 工作台 V1.1");
+    expect(route).toContain("未来，已送达。");
+    expect(route).toContain("NO_SENDER_MAILBOX");
+    expect(route).toContain("请先在「连接邮箱」中连接一个可用发件邮箱");
+    expect(route).toContain("INVITE_LINK_FAILED");
+    expect(route).toContain("INVITE_SEND_FAILED");
+    expect(route).toContain('method: "admin_mailbox_generate_link"');
+    expect(route).not.toContain("console.");
+    // action link only in email body, not in audit/response
+    const auditLines = route.split("\n").filter((l) => l.includes("writeAudit") || l.includes("return ok"));
+    expect(auditLines.join("\n")).not.toContain("actionLink");
+  });
+
   it("admin UI shows INVITED state with resend, disable and restore actions", () => {
     const ui = read("app/admin/users/AdminUsersClient.tsx");
     expect(ui).toContain("已邀请（待激活）");

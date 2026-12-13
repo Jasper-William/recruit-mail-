@@ -193,3 +193,7 @@ Nothing in this round is VERIFIED on Preview yet.
   inline styles only, no external assets; invite accept page echoes the
   welcome line. Template paste + custom SMTP in Supabase still pending,
   NOT VERIFIED.
+- Resend invite email_exists fallback IMPLEMENTED/TESTED 2026-12-13:
+  real Supabase log showed inviteUserByEmail 422 email_exists on resend;
+  route now falls back to generateLink + admin's connected mailbox send,
+  link only in email body. Awaiting Preview deploy + real resend verify.
