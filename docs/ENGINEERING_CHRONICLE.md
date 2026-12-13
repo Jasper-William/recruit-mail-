@@ -406,6 +406,18 @@ V2.0 是 Recruit Mail 的下一代产品发展阶段。
 
 V2.0 的正式规划文档见 [V2.0 Product & Engineering Roadmap](V2_ROADMAP.md)。该文档目前处于 Planning Draft 状态，不构成施工授权。
 
+### Product Decision — Original CV Retrieval (2026-12-13)
+
+产品负责人确认 V2.0 的 CV 能力采用 **A：原始 CV 获取**。
+
+- 目标是发现并获取候选人本人或所属机构公开发布的原始 CV。
+- 不通过 DeepSeek 或其他方式拼接、生成或改写候选人简历。
+- 无公开 CV 时明确显示未发现；身份或复制权限不确定时仅保留来源链接或转人工审核。
+- 原始文件需保留来源、获取时间、SHA-256，并存放在 Supabase 私有 Storage。
+- 该能力仍处于规划阶段，不构成施工授权。
+
+详细需求见 [V2_PRD.md](V2_PRD.md)，目标架构见 [V2_ARCHITECTURE.md](V2_ARCHITECTURE.md)。
+
 V1 聚焦招聘邮件工作流效率；V2.0 的规划方向是探索 AI 辅助人才寻访能力。
 
 目前讨论的公开信息来源包括：
