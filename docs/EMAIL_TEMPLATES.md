@@ -31,7 +31,7 @@ QQ 邮箱 / Apple Mail）兼容。
       <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border:1px solid #e6e8f0;border-radius:28px">
         <tr>
           <td style="padding:40px 40px 8px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif">
-            <img src="https://recruit-mail-git-feature-full-stack-v1-link-bd09.vercel.app/api/logo" alt="邻客咨询 Link-HR Recruitment" width="220" style="display:block;margin:0 auto;width:220px;max-width:80%;height:auto;border:0">
+            <img src="https://linktalent.work/api/logo" alt="邻客咨询 Link-HR Recruitment" width="220" style="display:block;margin:0 auto;width:220px;max-width:80%;height:auto;border:0">
             <p style="margin:14px 0 0;font-size:12px;letter-spacing:0.14em;color:#8a8a92">RECRUIT MAIL · V1.1</p>
           </td>
         </tr>
