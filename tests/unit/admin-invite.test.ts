@@ -29,7 +29,7 @@ describe("admin invite flow", () => {
     const route = read("app/api/admin/users/resend-invite/route.ts");
     expect(route).toContain('inviteError.code !== "email_exists"');
     expect(route).toContain("generateLink({");
-    expect(route).toContain('type: "invite"');
+    expect(route).toContain('type: "magiclink"');
     expect(route).toContain("providerForAccount(account)");
     expect(route).toContain('.eq("connection_status", "CONNECTED")');
     expect(route).toContain("欢迎加入 Link-HR 工作台 V1.1");

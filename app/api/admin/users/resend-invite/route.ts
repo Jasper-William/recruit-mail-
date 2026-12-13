@@ -61,7 +61,7 @@ export async function POST(request: Request) {
         "重发邀请需要用您自己的邮箱发送，请先在「连接邮箱」中连接一个可用发件邮箱");
 
     const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
-      type: "invite",
+      type: "magiclink",
       email: target.email,
       options: { redirectTo },
     });
