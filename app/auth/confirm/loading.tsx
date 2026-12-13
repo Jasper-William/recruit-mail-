@@ -1,0 +1,20 @@
+/** Instant glass skeleton so the invite page feels immediate on slow links. */
+export default function ConfirmLoading() {
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+      <div className="orb orb-a" aria-hidden /><div className="orb orb-b" aria-hidden />
+      <section className="glass relative z-10 w-full max-w-[480px] rounded-[36px] px-6 py-10 text-center sm:px-10 sm:py-12" aria-busy="true">
+        <div className="flex flex-col items-center">
+          <span className="logo-orb" aria-hidden />
+          <p className="mt-4 text-[15px] font-semibold tracking-wide">Recruit Mail</p>
+          <p className="mt-2 text-[14px] font-medium text-[#42424a]">欢迎加入 Link-HR 工作台 V1.1！</p>
+          <div className="mt-6 h-7 w-56 animate-pulse rounded-full bg-white/60" aria-hidden />
+          <div className="mt-4 h-4 w-72 max-w-full animate-pulse rounded-full bg-white/50" aria-hidden />
+          <div className="mt-2 h-4 w-60 max-w-full animate-pulse rounded-full bg-white/50" aria-hidden />
+        </div>
+        <div className="mt-9 h-[52px] w-full animate-pulse rounded-full bg-white/60" aria-hidden />
+        <p className="mt-4 text-[13px] text-[#8a8a92]">正在打开邀请…</p>
+      </section>
+    </main>
+  );
+}

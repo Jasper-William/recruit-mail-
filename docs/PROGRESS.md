@@ -1,0 +1,249 @@
+# Development Progress
+
+Last updated: 2026-12-13 (V1.1.0 finalization audit; see docs/V1_1_FINAL_AUDIT.md). Status vocabulary: NOT_STARTED / IN_PROGRESS /
+BLOCKED / IMPLEMENTED / TESTED / VERIFIED / ACCEPTED.
+IMPLEMENTED ≠ TESTED ≠ VERIFIED ≠ ACCEPTED.
+
+## Current phase
+V2.0 correction round. Phase 0 audit done; Phase 1 (auth/header/activation)
+and Phase 2 (queue lease/history) P0 fixes implemented and unit-tested.
+Real integrations and visual acceptance remain BLOCKED on external setup.
+
+## Verified facts
+- GitHub repo `Jasper-William/recruit-mail-` (private, default branch `main`
+  at `d2e137c`), development branch `feature/full-stack-v1`.
+- Draft PR #2 open (do not merge without acceptance). Issue #1 is the epic;
+  the 22 module issues + P0 bug issues are NOT yet created — creation and
+  pushing this round await the owner's approval route (each GitHub write
+  needs separate approval). Correction commits are local only so far.
+- Vercel project `recruit-mail` created and linked to the repo. No Preview
+  deployment yet; one production-target deployment attempt was canceled
+  before READY. No domain switched, no env vars set.
+- `docs/DESIGN_REFERENCE.png` exists locally (owner-supplied) but is not yet
+  in the GitHub repo (binary snapshot limitation). `docs/screenshots/` is
+  empty; homepage visual acceptance is BLOCKED, not done.
+- Supabase, DeepSeek, Microsoft and Google apps are not provisioned; no real
+  Auth/DB/AI/mailbox integration is VERIFIED.
+
+## Completed this round (local commits on feature/full-stack-v1)
+- `docs: add product alignment audit` — `docs/PRODUCT_ALIGNMENT_AUDIT.md`
+- `fix: protect business pages and load real header state` (P0-01/P0-02):
+  server page guard on homepage + all business pages, `/login` redirects
+  ACTIVE users, real user/mailbox state in header on every page.
+- `fix: activate invited users after verified password setup` (P0-03):
+  INVITED users cannot use APIs/pages, callback routes to
+  `/auth/set-password`, server-side activation with audit, admin cannot
+  directly activate invited accounts.
+- `fix: recover stale processing email jobs and complete history`
+  (P0-04/P0-05): migration `0002_queue_lease_history.sql` (lease, backoff,
+  expired-lease → UNKNOWN, one history row per recipient), drain loop with
+  time budget, retry-failed endpoint + UI, daily cron safety net.
+- `fix: verify mailbox identity via provider APIs with PKCE` (P1):
+  Microsoft identity from Graph `/me` (no unverified ID-token claims),
+  Google `email_verified` check, PKCE for both, refresh-token rotation
+  persisted encrypted.
+
+## Feature status
+| Area | Status |
+|---|---|
+| Homepage / login / bulk / AI / accounts / history / admin UI | IMPLEMENTED (not screenshot-verified) |
+| Page + API auth, activation state machine | IMPLEMENTED, unit TESTED; Supabase flow not VERIFIED |
+| DB schema + RLS (0001) / queue lease (0002) | IMPLEMENTED; never executed on real Supabase |
+| Bulk queue + history completeness | IMPLEMENTED, unit TESTED; integration not VERIFIED |
+| DeepSeek generation | IMPLEMENTED_BUT_NOT_VERIFIED |
+| Outlook / Gmail / SMTP | IMPLEMENTED_BUT_NOT_VERIFIED |
+| Vercel Preview | NOT_STARTED (project linked only) |
+| Production | NOT_STARTED (owner approval required) |
+
+## Latest tests (2026-12-12, this round)
+- `npm run lint` — pass (0 errors, 0 warnings)
+- `npm run typecheck` — pass
+- `npm test` — 6 files, 30 tests passed
+- `npm run build` — pass (27 routes)
+- Runtime check (production server, no Supabase configured): `GET /`,
+  `/bulk-send`, `/ai-send`, `/email-accounts`, `/history`, `/admin/users`
+  all return `307` to `/login` (SEC-01); `GET /login` 200;
+  `GET /api/history` returns `CONFIG_MISSING` (no mock success);
+  `GET /api/health` reports all integrations unconfigured.
+
+## Next actions
+1. Push this round to `feature/full-stack-v1`, update PR #2, create issues.
+2. Owner: create Supabase test project, run migrations 0001+0002, set env
+   vars securely, create first ADMIN, invite a test user.
+3. Screenshot acceptance at 1440×900 / 1280×800 / 768 / 390 vs design
+   reference; add `docs/DESIGN_REFERENCE.png` to the repo.
+4. DeepSeek key + Microsoft/Google OAuth apps; test mailboxes only.
+5. Vercel Preview (test env only), then final acceptance. Production only
+   on explicit owner approval.
+
+
+## 2026-12-12 evening update (Phase 3/5/6 partial)
+- Issues #3-#30 created (22 modules + 6 P0). Correction code pushed to
+  feature/full-stack-v1 as db7d29c; PR #2 updated, still Draft.
+- Playwright E2E added with a local Supabase test double (not real
+  integration): 4 tests passed, incl. SEC-01 redirects and login->home.
+- 25 screenshots captured at 1440x900/1280x800/768x1024/390x844 in
+  docs/screenshots/ (local; binary upload to GitHub still blocked).
+  Review notes: docs/SCREENSHOT_ACCEPTANCE.md. Mobile brand/tab wrap and
+  orb strength fixed, screenshots regenerated.
+- Vercel Preview deployment READY from db7d29c:
+  https://recruit-mail-9a7f0ntwy-link-bd09.vercel.app
+  (target: preview/null). It is behind Vercel Deployment Protection, so
+  unauthenticated checks see the Vercel login wall. No env vars set, so
+  business features remain unconfigured there.
+- lint/typecheck pass; unit tests 30/30 pass.
+- Still BLOCKED on owner/external: Supabase test project, DeepSeek key,
+  Microsoft/Google OAuth apps, test mailboxes, visual ACCEPTED decision,
+  binary upload route for design reference + screenshots, production
+  approval.
+
+## 2026-12-12 Supabase test project provisioned
+- Owner created Supabase test project and ran migrations 0001+0002 in the
+  SQL Editor (owner-confirmed).
+- Vercel Preview env vars set (Preview only): NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY (publishable key),
+  SUPABASE_SERVICE_ROLE_KEY (secret key), TOKEN_ENCRYPTION_KEY and
+  CRON_SECRET (generated, sensitive). No values in repo/chat.
+- Next: redeploy Preview, create first ADMIN, verify auth/invite/RLS.
+- Owner ran grants migration 0003 and created first ADMIN (ACTIVE);
+  real Supabase login on Vercel Preview verified by owner screenshot
+  2026-12-12: homepage renders with real user initial and mailbox status.
+  Auth is now VERIFIED for admin login; invite/RLS cross-user still pending.
+- Stable Preview branch alias set as NEXT_PUBLIC_APP_URL for OAuth/invite
+  redirects: recruit-mail-git-feature-full-stack-v1-link-bd09.vercel.app
+- DeepSeek real integration VERIFIED 2026-12-12 by owner on Preview:
+  JD+resume draft generated, editable, anti-fabrication warnings shown,
+  no auto-send. (Resume content not recorded.)
+- Outlook OAuth BLOCKED 2026-12-12: owner personal Outlook account has no
+  Microsoft tenant and no foreign bank card for Azure free signup.
+  Code remains IMPLEMENTED_BUT_NOT_VERIFIED; revisit with a company
+  tenant or other approved route. Proceeding with Gmail + SMTP first.
+- Gmail OAuth VERIFIED (connect) 2026-12-12 by owner on Preview:
+  mailbox connected as default sender. Real send test next.
+  Note: client secret was exposed in an owner screenshot; rotate after
+  send verification.
+- Gmail real send VERIFIED 2026-12-12 by owner: AI draft sent via
+  connected Gmail to owner's own Outlook mailbox, received; history
+  checked by owner. Core chain login -> AI draft -> Gmail send ->
+  history is now VERIFIED on Preview.
+
+## 2026-12-12 night improvement round (local commits, not pushed/deployed)
+Status below is IMPLEMENTED + unit TESTED only unless stated otherwise.
+Nothing in this round is VERIFIED on Preview yet.
+- XLSX recipient import (`b2d3594`): bulk page accepts .xlsx and .csv
+  (2MB cap, 10000-row cap), finds email/邮箱 column or first column,
+  reuses dedupe/valid/invalid accounting. Parser: `read-excel-file`
+  (MIT, actively maintained, much smaller than exceljs), dynamically
+  imported so it stays out of the initial bundle (separate ~84KB chunk
+  in build output). Row-parsing unit tests added. Real .xlsx file
+  verification still pending owner test.
+- DB-backed AI rate limit (`656adb2`): migration
+  `0004_ai_rate_limit.sql` (ai_generation_events, RLS on, no client
+  grants/policies, atomic claim_ai_generation RPC with advisory lock).
+  Server claims a slot per generation, 429 over the hourly limit.
+  IMPORTANT: migration 0004 has NOT been run on the real Supabase
+  project yet; code safely falls back to the in-process limiter on any
+  DB error so Preview AI generation keeps working. Owner action: run
+  migration 0004 in Supabase SQL Editor, then re-test generation.
+- Security hardening (`dbb491c`): CSP + X-Content-Type-Options +
+  X-Frame-Options DENY + Referrer-Policy + Permissions-Policy on all
+  routes, X-Powered-By removed; verified in local production server
+  response headers. Upload validation strengthened: empty/oversized,
+  binary-disguised-as-txt, fake PDF/DOCX structure, DOCX zip-expansion
+  cap (20MB uncompressed), parser errors return 400, per-user extract
+  rate limit, content-length precheck.
+- History/bulk detail (`68d1af9`): shared Chinese status labels
+  (ACCEPTED = 服务商已接受, never "delivered"), error-code hints,
+  created vs accepted times in history, campaign status label,
+  attempt count / last attempt / failure reason in bulk task detail.
+  No new tracking fields.
+- Performance (`277f934`, `cbb8590`): functions were running in iad1
+  (US East) while users are in China and Supabase is in Singapore or
+  Tokyo (exact region unconfirmed); `vercel.json` now pins
+  `regions: ["sin1"]` — NOT deployed yet, verify region + latency
+  after next deployment, remove if Hobby plan rejects it, consider
+  hnd1 if Supabase turns out to be Tokyo. Session profile is
+  request-cached (admin page no longer double-looks-up auth), profile
+  + mailbox queries run in parallel, campaign-create and single-send
+  independent lookups run in parallel, business pages have a loading
+  skeleton (homepage keeps its 307 login redirect).
+- Admin invite completeness (`9b9da02`): resend-invite endpoint +
+  button for INVITED users (admin-only, audited, rate-limited),
+  INVITED shown as 已邀请（待激活）. Invite redirectTo already used
+  NEXT_PUBLIC_APP_URL + /auth/callback. Supabase dashboard config
+  (Site URL / Redirect URLs / disable public sign-ups / custom SMTP
+  for auth mail) documented in docs/DEPLOYMENT.md; real invite email
+  delivery + activation NOT VERIFIED yet.
+- Full verification 2026-12-12 night: lint pass, typecheck pass,
+  unit tests 10 files / 62 passed, build pass (incl. new
+  /api/admin/users/resend-invite route), local production server:
+  /login 200 with security headers, / 307 -> /login.
+- Formal invite accept page (owner-requested): /auth/set-password is now
+  a branded invite page (logo, 你被邀请加入 Recruit Mail, invited email
+  from server profile, product intro, 3 steps, password rules, loading +
+  success state, mobile-safe); invalid/expired invite links land on
+  /auth/invite-invalid (generic, no account-existence leak, resend
+  guidance + login entry) instead of silently bouncing to /login.
+  Chinese invite email template prepared in docs/EMAIL_TEMPLATES.md;
+  custom SMTP steps in docs/DEPLOYMENT.md. IMPLEMENTED + unit TESTED
+  (68 tests); Supabase template/SMTP config and real invite activation
+  NOT VERIFIED yet.
+- Invite email template updated to owner copy "欢迎加入 Link-HR 工作台
+  V1.0 / 祝您工作顺利 — Josiah · Calloway" with page-like table layout,
+  inline styles only, no external assets; invite accept page echoes the
+  welcome line. Template paste + custom SMTP in Supabase still pending,
+  NOT VERIFIED.
+- Resend invite email_exists fallback IMPLEMENTED/TESTED 2026-12-13:
+  real Supabase log showed inviteUserByEmail 422 email_exists on resend;
+  route now falls back to generateLink + admin's connected mailbox send,
+  link only in email body. Awaiting Preview deploy + real resend verify.
+- Resend invite HTML UI IMPLEMENTED/TESTED 2026-12-13: owner feedback
+  resent invite was plain text. SendEmailInput gained optional html;
+  Gmail sends multipart/alternative (base64 text+html), Outlook Graph
+  HTML contentType, SMTP nodemailer html; no-html paths unchanged.
+  Invite template extracted to lib/email/invite-template.ts mirroring
+  docs/EMAIL_TEMPLATES.md (logo ${appUrl}/api/logo, escaped link);
+  resend route sends text + html. lint/typecheck pass, unit tests
+  12 files / 76 passed, build pass. Awaiting push/deploy + real resend
+  verify in mailbox.
+- Resend invite confirm-link IMPLEMENTED/TESTED 2026-12-13: owner feedback
+  resent link opened slowly and showed invalid/expired (mailbox scanner
+  likely prefetched the one-time action_link). Resend route now emails
+  our own /auth/confirm?token_hash=<hashed_token>&type=magiclink link
+  (action_link fallback); confirm page server-renders the formal invite
+  card with instant skeleton and verifies via verifyOtp only on explicit
+  「开始使用」 click, then /auth/set-password; invalid/expired shows the
+  formal failure state. lint/typecheck pass, unit tests 13 files / 80
+  passed, build pass (incl. /auth/confirm). Awaiting push/deploy + real
+  resend verify.
+- Invite email Gmail button fix IMPLEMENTED/TESTED 2026-12-13: QQ mailbox
+  invite flow verified by owner; Gmail button click did nothing. Invite
+  HTML button now target="_blank" rel="noopener" with a fallback row
+  「按钮打不开？复制链接到浏览器打开：」 + full clickable break-all link
+  below; docs/EMAIL_TEMPLATES.md Supabase template synced (href/text
+  {{ .ConfirmationURL }}). lint/typecheck pass, unit tests 13 files / 81
+  passed, build pass. Awaiting push/deploy + Gmail real-click verify;
+  owner must re-paste Supabase template for first-invite emails.
+
+- V1.1.0 finalization audit 2026-12-13: lint/typecheck pass, unit tests
+  14 files / 85 passed, build pass (31 routes), Playwright E2E 4/4 after
+  CSP connect-src fix for configured Supabase origin (88fb512).
+  Real-environment: Preview READY sin1, invite QQ+Gmail VERIFIED,
+  Gmail single/DeepSeek/admin login VERIFIED; bulk queue real send
+  initially FAILED (campaign stuck PROCESSING/QUEUED, worker never
+  claimed) — root cause: migration 0002 never granted execute on
+  claim_email_recipients to service_role. Fixed by self-healing drain
+  b251bfb (deployed to Preview) + migration 0005_claim_grant.sql
+  (1a77e6d) executed by owner on the test database. Re-verified
+  2026-12-13: 2-recipient campaign (QQ + Outlook) completed, provider
+  accepted 2, owner confirmed independent receipt + history. Bulk
+  sending VERIFIED, P0 closed. Owner decisions 2026-12-13: visual
+  ACCEPTED; Outlook BLOCKED and interim Gmail SMTP sender accepted
+  for V1.1.0 delivery; exposed Google client secret not rotated
+  (accepted risk, rotate before formal external sales); migration
+  0004 executed and AI generation re-tested passed; domain
+  linktalent.work purchased and added to Vercel bound to
+  feature/full-stack-v1, owner DNS in progress. Release status:
+  READY WITH ACCEPTED RISKS. Remaining: DNS effective -> switch
+  callbacks/template to domain -> update PR #2 -> owner approves
+  merge/production (docs/V1_1_RELEASE_CHECKLIST.md).
