@@ -404,6 +404,8 @@ V1 也留下了可复用的工程经验：
 
 V2.0 是 Recruit Mail 的下一代产品发展阶段。
 
+V2.0 的正式规划文档见 [V2.0 Product & Engineering Roadmap](V2_ROADMAP.md)。该文档目前处于 Planning Draft 状态，不构成施工授权。
+
 V1 聚焦招聘邮件工作流效率；V2.0 的规划方向是探索 AI 辅助人才寻访能力。
 
 目前讨论的公开信息来源包括：
