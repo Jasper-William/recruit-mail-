@@ -1,4 +1,4 @@
-import { ProviderError, type EmailProvider } from "./types";
+import { ProviderError, type EmailProvider, type SendEmailInput } from "./types";
 
 /**
  * Outlook (Microsoft Graph, delegated Mail.Send) and Gmail
@@ -79,7 +79,9 @@ export function createOutlookProvider(cred: OAuthCredential, onRefresh?: Credent
           body: JSON.stringify({
             message: {
               subject: input.subject,
-              body: { contentType: "Text", content: input.body },
+              body: input.html
+                ? { contentType: "HTML", content: input.html }
+                : { contentType: "Text", content: input.body },
               toRecipients: [{ emailAddress: { address: input.toEmail } }],
             },
             saveToSentItems: true,
@@ -101,20 +103,48 @@ function encodeHeader(value: string): string {
   return /[^\x20-\x7e]/.test(value) ? `=?UTF-8?B?${Buffer.from(value, "utf8").toString("base64")} ?=` .replace(" ?=", "?=") : value;
 }
 
+
+function base64Lines(value: string): string {
+  return (Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g) ?? []).join("\r\n");
+}
+
+/** Build the Gmail RFC 5322 message. Plain text unless input.html is set. */
+export function buildGmailMime(input: SendEmailInput): string {
+  const headers = [
+    `From: ${input.fromEmail}`,
+    `To: ${input.toEmail}`,
+    `Subject: ${encodeHeader(input.subject)}`,
+    "MIME-Version: 1.0",
+  ];
+  if (!input.html) {
+    return [...headers, 'Content-Type: text/plain; charset="UTF-8"', "", input.body].join("\r\n");
+  }
+  const boundary = `----=_RecruitMail_${crypto.randomUUID()}`;
+  return [
+    ...headers,
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64Lines(input.body),
+    `--${boundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64Lines(input.html),
+    `--${boundary}--`,
+    "",
+  ].join("\r\n");
+}
+
 export function createGmailProvider(cred: OAuthCredential, onRefresh?: CredentialRefreshHandler): EmailProvider {
   return {
     async testConnection() { await googleAccessToken(cred, onRefresh); return { ok: true as const }; },
     async sendEmail(input) {
       const token = await googleAccessToken(cred, onRefresh);
-      const mime = [
-        `From: ${input.fromEmail}`,
-        `To: ${input.toEmail}`,
-        `Subject: ${encodeHeader(input.subject)}`,
-        "MIME-Version: 1.0",
-        'Content-Type: text/plain; charset="UTF-8"',
-        "",
-        input.body,
-      ].join("\r\n");
+      const mime = buildGmailMime(input);
       const raw = Buffer.from(mime, "utf8").toString("base64url");
       let res: Response;
       try {

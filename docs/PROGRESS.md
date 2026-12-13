@@ -197,3 +197,12 @@ Nothing in this round is VERIFIED on Preview yet.
   real Supabase log showed inviteUserByEmail 422 email_exists on resend;
   route now falls back to generateLink + admin's connected mailbox send,
   link only in email body. Awaiting Preview deploy + real resend verify.
+- Resend invite HTML UI IMPLEMENTED/TESTED 2026-12-13: owner feedback
+  resent invite was plain text. SendEmailInput gained optional html;
+  Gmail sends multipart/alternative (base64 text+html), Outlook Graph
+  HTML contentType, SMTP nodemailer html; no-html paths unchanged.
+  Invite template extracted to lib/email/invite-template.ts mirroring
+  docs/EMAIL_TEMPLATES.md (logo ${appUrl}/api/logo, escaped link);
+  resend route sends text + html. lint/typecheck pass, unit tests
+  12 files / 76 passed, build pass. Awaiting push/deploy + real resend
+  verify in mailbox.

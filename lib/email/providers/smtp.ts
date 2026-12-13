@@ -35,6 +35,7 @@ export function createSmtpProvider(config: SmtpConfig): EmailProvider {
           to: input.toEmail,
           subject: input.subject,
           text: input.body,
+          ...(input.html ? { html: input.html } : {}),
           headers: { "X-Recruit-Mail-Idempotency": input.idempotencyKey },
         });
         return { status: "ACCEPTED", providerMessageId: info.messageId ?? null };

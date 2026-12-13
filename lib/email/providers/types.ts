@@ -3,6 +3,8 @@ export interface SendEmailInput {
   toEmail: string;
   subject: string;
   body: string;
+  /** Optional HTML alternative; when absent the message stays plain text. */
+  html?: string;
   idempotencyKey: string;
 }
 export interface SendEmailResult {

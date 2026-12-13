@@ -32,8 +32,8 @@ describe("admin invite flow", () => {
     expect(route).toContain('type: "magiclink"');
     expect(route).toContain("providerForAccount(account)");
     expect(route).toContain('.eq("connection_status", "CONNECTED")');
-    expect(route).toContain("欢迎加入 Link-HR 工作台 V1.1");
-    expect(route).toContain("未来，已送达。");
+    expect(route).toContain("buildInviteEmail(actionLink, env.appUrl())");
+    expect(route).toContain("html: invite.html");
     expect(route).toContain("NO_SENDER_MAILBOX");
     expect(route).toContain("请先在「连接邮箱」中连接一个可用发件邮箱");
     expect(route).toContain("INVITE_LINK_FAILED");

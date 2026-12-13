@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/db/supabase";
 import { writeAudit } from "@/lib/audit";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { providerForAccount, type EmailAccountRow } from "@/lib/email/accounts";
+import { buildInviteEmail } from "@/lib/email/invite-template";
 import { ApiError, fail, ok } from "@/lib/utils/api";
 import { env } from "@/lib/utils/env";
 
@@ -71,24 +72,13 @@ export async function POST(request: Request) {
 
     try {
       const provider = await providerForAccount(account);
+      const invite = buildInviteEmail(actionLink, env.appUrl());
       await provider.sendEmail({
         fromEmail: account.email_address,
         toEmail: target.email,
-        subject: "欢迎加入 Link-HR 工作台 V1.1",
-        body: [
-          "未来，已送达。",
-          "",
-          "欢迎加入 Link-HR 工作台 V1.1。",
-          "批量触达。AI 起草。您来发送。",
-          "",
-          "点击链接设置密码并开始使用：",
-          actionLink,
-          "",
-          "链接有时效。",
-          "",
-          "祝您工作顺利",
-          "Josiah · Calloway",
-        ].join("\n"),
+        subject: invite.subject,
+        body: invite.text,
+        html: invite.html,
         idempotencyKey: crypto.randomUUID(),
       });
     } catch {
