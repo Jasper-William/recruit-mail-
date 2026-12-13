@@ -51,8 +51,9 @@ export function SetPasswordForm({ email }: { email: string }) {
       <div className="orb orb-a" aria-hidden /><div className="orb orb-b" aria-hidden />
       <section className="glass relative z-10 w-full max-w-[520px] rounded-[36px] px-6 py-10 sm:px-10 sm:py-12">
         <div className="flex flex-col items-center text-center">
-          <span className="logo-orb" aria-hidden />
-          <p className="mt-4 text-[15px] font-semibold tracking-wide">Recruit Mail</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 flex-none object-contain" />
+          <p className="mt-4 text-[15px] font-semibold tracking-wide">Link-HR 邮件工作平台</p>
           <p className="mt-2 text-[14px] font-medium text-[#42424a]">欢迎加入 Link-HR 工作台 V1.1！</p>
           <h1 className="mt-3 text-[26px] font-semibold leading-snug">你被邀请加入 Recruit Mail</h1>
           <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-[#6e6e73]">

@@ -20,9 +20,10 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
     : "未连接邮箱";
   return (
     <header className="relative z-20 flex items-center justify-between px-5 pt-6 sm:px-10 lg:px-14">
-      <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Recruit Mail 首页">
-        <span className="logo-orb" aria-hidden />
-        <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">Recruit Mail</span>
+      <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Link-HR 邮件工作平台首页">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/api/logo-mark" alt="" aria-hidden className="h-10 w-10 flex-none object-contain" />
+        <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">Link-HR 邮件工作平台</span>
       </Link>
       <div className="flex items-center gap-2.5 sm:gap-5">
         <Link

@@ -31,8 +31,9 @@ export function LoginForm() {
       <div className="orb orb-a" aria-hidden /><div className="orb orb-b" aria-hidden />
       <section className="glass relative z-10 w-full max-w-[440px] rounded-[36px] px-9 py-12">
         <div className="flex flex-col items-center text-center">
-          <span className="logo-orb" aria-hidden />
-          <h1 className="mt-5 text-[26px] font-semibold">登录 Recruit Mail</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 flex-none object-contain" />
+          <h1 className="mt-5 text-[26px] font-semibold">登录 Link-HR 邮件工作平台</h1>
           <p className="mt-2 text-[15px] text-[#6e6e73]">仅限管理员创建或邀请的账号登录。</p>
         </div>
         <form onSubmit={onSubmit} className="mt-9 space-y-4">

@@ -24,7 +24,7 @@ describe("formal invite accept page", () => {
     expect(form).toContain("设置密码");
     expect(form).toContain("连接发件邮箱");
     expect(form).toContain("开始使用");
-    expect(form).toContain("logo-orb");
+    expect(form).toContain("/api/logo-mark");
     expect(form).toContain("欢迎加入 Link-HR 工作台 V1.1！");
   });
 
