@@ -120,6 +120,8 @@ PR #2 已于 2026-12-13 03:54:25 UTC 合并至 main。合并代码不等于 Prod
 | [Progress](docs/PROGRESS.md) | 开发过程与进度记录 |
 | [Risks](docs/RISKS.md) | 已知风险与外部依赖 |
 | [V2.0 Roadmap](docs/V2_ROADMAP.md) | 下一代产品定位、人才发现路线、工程阶段与 UX 改进计划 |
+| [V2.0 Product Requirements](docs/V2_PRD.md) | V2 产品需求，包括原始 CV 发现与获取 |
+| [V2.0 Technical Architecture](docs/V2_ARCHITECTURE.md) | V2 目标架构、来源 Adapter、CV 文件安全与私有存储方案 |
 
 ## Version Direction
 
