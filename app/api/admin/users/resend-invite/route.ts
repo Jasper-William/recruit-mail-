@@ -19,8 +19,12 @@ const schema = z.object({ userId: z.string().uuid() });
  * Supabase's inviteUserByEmail returns 422 email_exists when the auth user
  * already exists (the normal case for a resend), so on that error we fall
  * back to generateLink + sending the fresh link from the admin's own
- * connected mailbox. The action link only ever appears in the email body:
- * never in logs, audit metadata, or the API response.
+ * connected mailbox. We email our own /auth/confirm link carrying the
+ * hashed_token instead of Supabase's action_link: mailbox link scanners
+ * prefetch action links and burn the one-time token before the invitee
+ * clicks, while the confirm page only verifies on an explicit button
+ * click. The link only ever appears in the email body: never in logs,
+ * audit metadata, or the API response.
  */
 export async function POST(request: Request) {
   try {
@@ -66,13 +70,17 @@ export async function POST(request: Request) {
       email: target.email,
       options: { redirectTo },
     });
+    const hashedToken = linkData?.properties?.hashed_token;
     const actionLink = linkData?.properties?.action_link;
-    if (linkError || !actionLink)
+    const inviteLink = hashedToken
+      ? `${env.appUrl()}/auth/confirm?token_hash=${encodeURIComponent(hashedToken)}&type=magiclink`
+      : actionLink;
+    if (linkError || !inviteLink)
       throw new ApiError(400, "INVITE_LINK_FAILED", "邀请链接生成失败，请稍后再试或联系管理员");
 
     try {
       const provider = await providerForAccount(account);
-      const invite = buildInviteEmail(actionLink, env.appUrl());
+      const invite = buildInviteEmail(inviteLink, env.appUrl());
       await provider.sendEmail({
         fromEmail: account.email_address,
         toEmail: target.email,

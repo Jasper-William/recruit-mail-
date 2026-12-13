@@ -206,3 +206,13 @@ Nothing in this round is VERIFIED on Preview yet.
   resend route sends text + html. lint/typecheck pass, unit tests
   12 files / 76 passed, build pass. Awaiting push/deploy + real resend
   verify in mailbox.
+- Resend invite confirm-link IMPLEMENTED/TESTED 2026-12-13: owner feedback
+  resent link opened slowly and showed invalid/expired (mailbox scanner
+  likely prefetched the one-time action_link). Resend route now emails
+  our own /auth/confirm?token_hash=<hashed_token>&type=magiclink link
+  (action_link fallback); confirm page server-renders the formal invite
+  card with instant skeleton and verifies via verifyOtp only on explicit
+  「开始使用」 click, then /auth/set-password; invalid/expired shows the
+  formal failure state. lint/typecheck pass, unit tests 13 files / 80
+  passed, build pass (incl. /auth/confirm). Awaiting push/deploy + real
+  resend verify.

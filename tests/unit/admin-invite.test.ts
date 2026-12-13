@@ -32,7 +32,10 @@ describe("admin invite flow", () => {
     expect(route).toContain('type: "magiclink"');
     expect(route).toContain("providerForAccount(account)");
     expect(route).toContain('.eq("connection_status", "CONNECTED")');
-    expect(route).toContain("buildInviteEmail(actionLink, env.appUrl())");
+    expect(route).toContain("buildInviteEmail(inviteLink, env.appUrl())");
+    expect(route).toContain("linkData?.properties?.hashed_token");
+    expect(route).toContain("/auth/confirm?token_hash=");
+    expect(route).toContain("&type=magiclink");
     expect(route).toContain("html: invite.html");
     expect(route).toContain("NO_SENDER_MAILBOX");
     expect(route).toContain("请先在「连接邮箱」中连接一个可用发件邮箱");
@@ -43,6 +46,8 @@ describe("admin invite flow", () => {
     // action link only in email body, not in audit/response
     const auditLines = route.split("\n").filter((l) => l.includes("writeAudit") || l.includes("return ok"));
     expect(auditLines.join("\n")).not.toContain("actionLink");
+    expect(auditLines.join("\n")).not.toContain("inviteLink");
+    expect(auditLines.join("\n")).not.toContain("hashedToken");
   });
 
   it("admin UI shows INVITED state with resend, disable and restore actions", () => {

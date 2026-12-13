@@ -102,7 +102,7 @@ describe("outlook + smtp html support", () => {
 
   it("resend route sends text + html, link never in audit/response", () => {
     const route = read("app/api/admin/users/resend-invite/route.ts");
-    expect(route).toContain("buildInviteEmail(actionLink, env.appUrl())");
+    expect(route).toContain("buildInviteEmail(inviteLink, env.appUrl())");
     expect(route).toContain("body: invite.text");
     expect(route).toContain("html: invite.html");
     const auditLines = route.split("\n").filter((l) => l.includes("writeAudit") || l.includes("return ok"));
