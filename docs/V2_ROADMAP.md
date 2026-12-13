@@ -84,7 +84,7 @@ Recruit Mail V2.0 是面向招聘专业人士的 AI 人才发现与智能寻访�
 
 核心工作流：
 
-**Job Requirement → Search Strategy → Public-source Discovery → Evidence-based Talent Profile → Human Review → Candidate Shortlist → Personalized Outreach → Activity History**
+**Job Requirement → Search Strategy → Public-source Discovery → Candidate Identity Verification → Original CV Discovery & Retrieval (when available and permitted) → Evidence-based Talent Profile → Human Review → Candidate Shortlist → Personalized Outreach → Activity History**
 
 V2 的价值不在于“AI 自动给候选人打分”，而在于缩短从岗位需求到一份有证据支持的候选人名单之间的时间。
 
@@ -284,6 +284,22 @@ DeepSeek 辅助比较 Job Profile 与 Talent Profile。
 - 记录人工跟进结果与下一步动作（后续范围需单独确认）。
 
 AI 生成内容仍然不得自动发送。
+
+## 3.6 CV Discovery & Retrieval — 原始简历发现与获取
+
+产品负责人已选择 **A：原始 CV 获取**。系统只寻找候选人本人或其所属机构公开发布的原始 CV 文件；不使用 GitHub、论文或专利信息拼接、生成或改写简历。
+
+核心要求：
+- 优先检查候选人个人网站、大学 / 实验室 / 研究机构个人页面，以及已知公开 GitHub 个人资料或仓库。
+- 论文和专利只作为身份核验及个人主页发现线索，不作为 CV 文件来源。
+- 验证候选人身份与 CV 文件之间的关联，不能仅凭同名自动关联。
+- 仅在来源条款和适用法律允许保存副本时下载原文件；权限不明确时只保留来源链接或转人工审核。
+- 原始文件字节保持不变，记录原始 URL、来源页面、文件名、MIME、大小、SHA-256 和获取时间。
+- 文件保存到 Supabase 私有 Storage Bucket，通过服务端授权和短时签名 URL 下载。
+- 未找到时显示 NOT_FOUND，不生成替代简历。
+- 首发优先支持 PDF；DOCX 在安全验证通过后支持。
+
+CV Retrieval 是独立的候选人资料能力，不调用 DeepSeek 生成 CV。详细需求见 [V2 PRD](V2_PRD.md)，技术方案见 [V2 Technical Architecture](V2_ARCHITECTURE.md)。
 
 ---
 
@@ -561,7 +577,7 @@ V2 初期继续沿用：
 - 失败可重试且不会无限循环。
 - DeepSeek 生成的搜索词与原始 JD 可区分。
 
-## Phase 2 — Talent Profile + Identity Resolution
+## Phase 2 — Talent Profile + Identity Resolution + CV Retrieval
 
 交付物：
 
@@ -570,6 +586,11 @@ V2 初期继续沿用：
 - 重复实体候选提示。
 - 人工合并 / 拆分 / 排除。
 - 个人资料与来源更新时间。
+- CV Discovery Job 与来源链接发现。
+- 候选人身份和 CV 文件归属核验。
+- 原始 PDF 获取、SHA-256 校验和私有存储。
+- LINK_ONLY / MANUAL_REVIEW / NOT_FOUND 等状态。
+- 原始 CV 下载和访问审计。
 
 完成标准：
 
@@ -651,6 +672,11 @@ V2 不应只用模型调用次数或搜索结果数量衡量。
 | Outreach draft acceptance | 用户保留或轻微修改后使用的草稿比例 |
 | Source freshness | 记录从来源最近一次核验至今的时间 |
 | Cost per reviewed profile | 每个经人工审核人才画像的来源与模型成本 |
+| CV discovery rate | 被检查候选人中发现至少一个 CV 链接的比例 |
+| Original CV retrieval rate | 被检查候选人中成功获取原始 CV 的比例 |
+| Verified CV association precision | 经人工抽样确认候选人归属正确的 CV 比例 |
+| CV false association rate | 被错误关联到候选人的 CV 比例 |
+| CV link-only ratio | 因权限不清晰而仅保留链接的比例 |
 
 所有指标必须明确统计口径，不得用模型自评替代人工抽样验证。
 
@@ -669,6 +695,10 @@ V2 不应只用模型调用次数或搜索结果数量衡量。
 | Source rate limits | 多源搜索可能受限 | Adapter 限流、缓存和任务队列 |
 | Worker over-engineering | 过早引入服务器增加成本 | 以实测数据触发 Worker 决策 |
 | Outreach misuse | 公开数据不等于允许无限联系 | 用户审核、发送限额和抑制名单 |
+| CV source / copyright restrictions | 公开文件不自动意味着允许复制和长期保存 | 来源条款审查；不明确时 Link-only |
+| CV identity mismatch | 同名或错误链接可能关联错人 | 交叉证据、人工审核、拒绝仅凭姓名关联 |
+| CV file security | 外部文件可能包含恶意内容或异常结构 | MIME / magic bytes、大小限制、隔离和安全扫描 |
+| ORCID API commercial-use restriction | ORCID Public API 不允许用于 revenue-generating product/service | 生产环境不使用 Public API；先确认 Member API 资格和条款 |
 
 关键决策门：
 
@@ -715,6 +745,10 @@ V2 不得破坏 V1 的固定话术批量发送独立性：
 6. V1 邮件历史升级为 Outreach Activity Center 的范围是否接受？
 7. 是否需要在 V2 首期支持多人协作和共享人才库？（建议先不做）
 8. V2 Alpha 的成功标准是否以“对真实 JD 产出可审核 Shortlist”为核心？
+9. CV Discovery 默认对所有发现候选人执行，还是仅对 Shortlist 执行？
+10. 首发是否仅支持 PDF，或同时支持 DOCX？
+11. CV 原文件的默认保留期限及共享范围如何确定？
+12. 是否采购合规的通用网页搜索 API？
 
 这些问题未确认前，不应将建议方案当作已批准的最终需求。
 
@@ -726,6 +760,7 @@ V2 不得破坏 V1 的固定话术批量发送独立性：
 |---|---|
 | 2026-12-13 | Initial V2.0 planning draft created. |
 | 2026-12-13 | Added UX-001: V1 Email History table layout issue and V2 Outreach Activity Center redesign requirements, based on product-owner screenshot feedback. |
+| 2026-12-13 | Product owner selected original CV retrieval only; added CV Discovery & Retrieval to V2 capability map and Phase 2. |
 
 ---
 
