@@ -21,6 +21,7 @@ no sidebar/KPI/charts. This audit did not redesign anything.
 - Owner used the real Preview homepage after login and called the
   frontend very successful (2026-12-12); invite email/confirm/set-
   password pages were owner-reviewed in real QQ/Gmail flows.
+- **Product-owner visual ACCEPTED recorded 2026-12-13.**
 
 ## Pages covered
 
@@ -31,8 +32,7 @@ AI-send page flow.
 
 ## Remaining
 
-- **Product-owner visual ACCEPTED decision is still pending.** Nothing
-  here may be reported as ACCEPTED until the owner records it.
+- Visual ACCEPTED is recorded (2026-12-13); no open visual decision.
 - Screenshots and the design reference need an owner-approved binary
   route into the GitHub repo.
 - Re-shoot after any future visual change; do not change the confirmed

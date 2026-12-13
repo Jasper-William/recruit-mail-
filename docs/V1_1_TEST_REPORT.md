@@ -38,9 +38,10 @@ that gap is recorded, not hidden.
 | Invite email + activation (Gmail) | VERIFIED | After button/fallback-link fix, owner confirmed |
 | Preview speed (sin1) | VERIFIED | Owner confirmed much faster after region change |
 | Bulk queue real send | **VERIFIED** | 2026-12-13: 2 recipients (QQ + Outlook), campaign completed, provider accepted 2; owner confirmed independent receipt + history. Root cause was migration 0002 missing `service_role` grant on claim RPC; fixed by migration 0005 executed on test DB + self-healing drain `b251bfb` |
-| Outlook OAuth | BLOCKED | No Microsoft tenant / foreign bank card |
+| Outlook OAuth | BLOCKED (owner-accepted) | No Microsoft tenant / foreign bank card; accepted for V1.1.0 delivery 2026-12-13 |
 | SMTP mailbox send | NOT VERIFIED | No real SMTP test mailbox yet |
-| Migration 0004 AI rate limit | NOT EXECUTED | Owner SQL pending; memory fallback active |
+| Migration 0004 AI rate limit | **VERIFIED** | Executed 2026-12-13; AI generation re-tested and passed |
+| Visual acceptance | **ACCEPTED** | Owner visual ACCEPTED recorded 2026-12-13 |
 | Cross-user isolation | NOT VERIFIED | Needs two real accounts (SEC-03..SEC-07) |
 | XLSX real-file import | NOT VERIFIED | Unit-tested only |
 
@@ -48,6 +49,10 @@ that gap is recorded, not hidden.
 
 CODE COMPLETE for V1.1.0 scope; automated TEST COMPLETE (lint,
 typecheck, 85 unit, build, 4 E2E). INTEGRATION VERIFIED for the areas
-marked VERIFIED above, including bulk queue real send (2026-12-13);
-Outlook, SMTP, migration 0004 and cross-user isolation are explicitly
-not verified.
+marked VERIFIED above, including bulk queue real send and migration
+0004 with AI re-test (2026-12-13); visual ACCEPTED by the owner.
+Outlook (BLOCKED, owner-accepted), SMTP and cross-user isolation are
+explicitly not verified. Release status: **READY WITH ACCEPTED
+RISKS** (accepted: Outlook BLOCKED, interim Gmail SMTP sender,
+exposed Google client secret not rotated until before external
+sales).

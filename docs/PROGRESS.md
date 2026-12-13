@@ -237,7 +237,13 @@ Nothing in this round is VERIFIED on Preview yet.
   (1a77e6d) executed by owner on the test database. Re-verified
   2026-12-13: 2-recipient campaign (QQ + Outlook) completed, provider
   accepted 2, owner confirmed independent receipt + history. Bulk
-  sending VERIFIED, P0 closed. Release status remains NOT READY
-  pending migration 0004, Google secret rotation, owner visual
-  ACCEPTED and explicit acceptance of Outlook BLOCKED / interim
-  sender (docs/V1_1_RELEASE_CHECKLIST.md).
+  sending VERIFIED, P0 closed. Owner decisions 2026-12-13: visual
+  ACCEPTED; Outlook BLOCKED and interim Gmail SMTP sender accepted
+  for V1.1.0 delivery; exposed Google client secret not rotated
+  (accepted risk, rotate before formal external sales); migration
+  0004 executed and AI generation re-tested passed; domain
+  linktalent.work purchased and added to Vercel bound to
+  feature/full-stack-v1, owner DNS in progress. Release status:
+  READY WITH ACCEPTED RISKS. Remaining: DNS effective -> switch
+  callbacks/template to domain -> update PR #2 -> owner approves
+  merge/production (docs/V1_1_RELEASE_CHECKLIST.md).
