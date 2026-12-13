@@ -119,12 +119,13 @@ PR #2 已于 2026-12-13 03:54:25 UTC 合并至 main。合并代码不等于 Prod
 | [Deployment](docs/DEPLOYMENT.md) | 环境变量、Supabase 与 Vercel 部署说明 |
 | [Progress](docs/PROGRESS.md) | 开发过程与进度记录 |
 | [Risks](docs/RISKS.md) | 已知风险与外部依赖 |
+| [V2.0 Roadmap](docs/V2_ROADMAP.md) | 下一代产品定位、人才发现路线、工程阶段与 UX 改进计划 |
 
 ## Version Direction
 
 **V1.1.0** 是 Recruit Mail 第一代产品线的最终开发版本。V1 大版本开发已由产品负责人宣布结束；后续 V1 仅进行必要的 Bug 修复、安全维护与发布维护。
 
-**V2.0** 是下一代独立产品规划周期。GitHub、学术论文、专利等公开渠道的人才寻访能力目前属于规划方向，不属于 V1.1.0 的已实现功能。
+**V2.0** 是下一代独立产品规划周期。GitHub、学术论文、专利等公开渠道的人才寻访能力目前属于规划方向，不属于 V1.1.0 的已实现功能。详细规划见 [V2.0 Product & Engineering Roadmap](docs/V2_ROADMAP.md)。
 
 ---
 
