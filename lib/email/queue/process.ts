@@ -68,12 +68,14 @@ export async function processQueueBatch(batchSize = 20): Promise<{ claimed: numb
   if (error) throw error;
   const recipients = (claimed ?? []) as ClaimedRecipient[];
   let accepted = 0, failed = 0, unknown = 0;
+  const touchedCampaigns = new Set<string>();
 
   for (const recipient of recipients) {
     const { data: campaign } = await admin
       .from("email_campaigns").select("*").eq("id", recipient.campaign_id).single();
     if (!campaign) continue;
     const row = campaign as CampaignRow;
+    touchedCampaigns.add(row.id);
     try {
       const account = await getOwnedAccount(row.user_id, row.sender_account_id);
       const provider = await providerForAccount(account);
@@ -122,8 +124,10 @@ export async function processQueueBatch(batchSize = 20): Promise<{ claimed: numb
       }
       if (status === "UNKNOWN") unknown++; else if (status === "FAILED") failed++;
     }
-    await refreshCampaign(row.id);
   }
+  // Refresh campaign aggregates once per campaign per batch, not per
+  // recipient (avoids O(recipients^2) recounts on large campaigns).
+  for (const campaignId of touchedCampaigns) await refreshCampaign(campaignId);
   return { claimed: recipients.length, accepted, failed, unknown };
 }
 
@@ -164,10 +168,16 @@ export async function drainQueueSafely(budgetMs = 25_000, batchSize = 20) {
 
 export async function refreshCampaign(campaignId: string) {
   const admin = supabaseAdmin();
-  const { data: rows } = await admin
-    .from("email_recipients").select("status").eq("campaign_id", campaignId);
-  if (!rows) return;
-  const count = (s: string) => rows.filter((r: { status: string }) => r.status === s).length;
+  // Head-count queries per status: no recipient rows transferred.
+  const statuses = ["PENDING", "QUEUED", "PROCESSING", "ACCEPTED", "FAILED", "UNKNOWN", "CANCELLED"];
+  const counts = await Promise.all(statuses.map(async (s) => {
+    const { count } = await admin.from("email_recipients")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", campaignId).eq("status", s);
+    return [s, count ?? 0] as const;
+  }));
+  const byStatus = new Map(counts);
+  const count = (s: string) => byStatus.get(s) ?? 0;
   const pending = count("PENDING") + count("QUEUED") + count("PROCESSING");
   const accepted = count("ACCEPTED");
   const failedCount = count("FAILED") + count("UNKNOWN");

@@ -1,5 +1,6 @@
 import { drainQueue } from "@/lib/email/queue/process";
-import { ApiError, configMissing, fail, ok } from "@/lib/utils/api";
+import { fail, ok } from "@/lib/utils/api";
+import { requireCronAuth } from "@/lib/security/cron";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -10,10 +11,7 @@ export const maxDuration = 60;
  */
 async function handle(request: Request) {
   try {
-    const secret = process.env.CRON_SECRET;
-    if (!secret) configMissing("CRON_SECRET");
-    const auth = request.headers.get("authorization") || "";
-    if (auth !== `Bearer ${secret}`) throw new ApiError(401, "UNAUTHORIZED", "未授权");
+    requireCronAuth(request);
     const result = await drainQueue(50_000, 20);
     return ok(result);
   } catch (error) {

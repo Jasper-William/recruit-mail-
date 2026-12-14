@@ -44,7 +44,9 @@ export async function providerForAccount(account: EmailAccountRow): Promise<Emai
 
 export async function checkSuppression(emails: string[]): Promise<Set<string>> {
   if (emails.length === 0) return new Set();
-  const { data } = await supabaseAdmin()
+  const { data, error } = await supabaseAdmin()
     .from("suppression_entries").select("email_normalized").in("email_normalized", emails);
+  // Fail closed: never send when the do-not-contact list cannot be checked.
+  if (error) throw new ApiError(503, "SUPPRESSION_CHECK_FAILED", "勿扰名单校验失败，已暂停发送，请稍后重试");
   return new Set((data ?? []).map((r: { email_normalized: string }) => r.email_normalized));
 }

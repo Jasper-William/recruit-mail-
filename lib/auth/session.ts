@@ -11,6 +11,24 @@ export interface SessionUser {
   email: string;
   role: ProfileRole;
   status: ProfileStatus;
+  username?: string | null;
+  display_name?: string | null;
+  must_change_password?: boolean;
+  organization_id?: string | null;
+  avatar_url?: string | null;
+}
+
+function normalizeProfile(row: Record<string, unknown> | null): SessionUser | null {
+  if (!row) return null;
+  return {
+    id: String(row.id), email: String(row.email),
+    role: row.role as ProfileRole, status: row.status as ProfileStatus,
+    username: (row.username as string) ?? null,
+    display_name: (row.display_name as string) ?? null,
+    must_change_password: Boolean(row.must_change_password),
+    organization_id: (row.organization_id as string) ?? null,
+    avatar_url: (row.avatar_url as string) ?? null,
+  };
 }
 
 /**
@@ -27,10 +45,10 @@ export const getSessionProfile = cache(async (): Promise<SessionUser | null> => 
   if (error || !data.user) return null;
   const { data: profile } = await supabaseAdmin()
     .from("profiles")
-    .select("id,email,role,status")
+    .select("*")
     .eq("id", data.user.id)
     .single();
-  return (profile as SessionUser) ?? null;
+  return normalizeProfile(profile as Record<string, unknown> | null);
 });
 
 /** API guard: only ACTIVE accounts may use business APIs. */
@@ -41,14 +59,29 @@ export async function requireUser(): Promise<SessionUser> {
 
   const { data: profile, error: profileError } = await supabaseAdmin()
     .from("profiles")
-    .select("id,email,role,status")
+    .select("*")
     .eq("id", data.user.id)
     .single();
   if (profileError || !profile) throw new ApiError(403, "NO_PROFILE", "账号尚未开通，请联系管理员");
   if (profile.status === "DISABLED") throw new ApiError(403, "ACCOUNT_DISABLED", "账号已被停用，请联系管理员");
   if (!canAccessBusiness(profile.status as ProfileStatus))
     throw new ApiError(403, "ACCOUNT_NOT_ACTIVATED", "账号尚未完成激活，请先设置密码");
-  return profile as SessionUser;
+  const user = normalizeProfile(profile as Record<string, unknown>)!;
+  if (user.must_change_password)
+    throw new ApiError(403, "MUST_CHANGE_PASSWORD", "首次登录请先修改初始密码");
+  return user;
+}
+
+/** Like requireUser but allows must_change_password (change-password API). */
+export async function requireUserAllowPasswordChange(): Promise<SessionUser> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new ApiError(401, "UNAUTHORIZED", "登录状态已失效，请重新登录");
+  const { data: profile } = await supabaseAdmin()
+    .from("profiles").select("*").eq("id", data.user.id).single();
+  if (!profile) throw new ApiError(403, "NO_PROFILE", "账号尚未开通，请联系管理员");
+  if (profile.status === "DISABLED") throw new ApiError(403, "ACCOUNT_DISABLED", "账号已被停用，请联系管理员");
+  return normalizeProfile(profile as Record<string, unknown>)!;
 }
 
 export async function requireAdmin(): Promise<SessionUser> {
@@ -71,6 +104,7 @@ export async function requirePageUser(): Promise<SessionUser> {
   const profile = await getSessionProfile();
   const target = pageRedirectFor(profile?.status ?? null);
   if (target || !profile) redirect(target ?? "/login");
+  if (profile.must_change_password) redirect("/auth/change-password");
   return profile;
 }
 
@@ -89,14 +123,16 @@ export const requirePageUserWithMailbox = cache(
     const [{ data: profile }, mailbox] = await Promise.all([
       supabaseAdmin()
         .from("profiles")
-        .select("id,email,role,status")
+        .select("*")
         .eq("id", data.user.id)
         .single(),
       mailboxStatusFor(data.user.id),
     ]);
     const target = pageRedirectFor((profile?.status as ProfileStatus) ?? null);
     if (target || !profile) redirect(target ?? "/login");
-    return { user: profile as SessionUser, mailbox };
+    const user = normalizeProfile(profile as Record<string, unknown>)!;
+    if (user.must_change_password) redirect("/auth/change-password");
+    return { user, mailbox };
   },
 );
 

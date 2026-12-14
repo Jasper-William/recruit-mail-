@@ -176,6 +176,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   ADMIN_CAMPAIGN_CANCELLED: "管理员取消批量任务",
   ADMIN_CAMPAIGN_RETRIED: "管理员重试失败邮件",
   ADMIN_DATA_EXPORTED: "导出数据备份",
+  PROFILE_NAME_CHANGED: "修改显示名字",
+  PROFILE_AVATAR_CHANGED: "更换头像",
+  PROFILE_AVATAR_REMOVED: "移除头像",
+  PASSWORD_CHANGED: "修改密码",
 };
 
 export function auditActionLabel(action: string): string {

@@ -42,11 +42,11 @@ export function BulkInviteClient() {
       <h2 className="text-[19px] font-semibold">批量邀请</h2>
       {error && <Notice kind="error">{error}</Notice>}
       {notice && <Notice kind="success">{notice}</Notice>}
-      <p className="text-[14px] text-[#6e6e73]">
+      <p className="text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">
         粘贴邮箱，一行一个，单次最多 50 个。已存在账号会自动跳过，逐个显示结果。
       </p>
       <textarea className="field min-h-[120px]" value={emails}
-        onChange={(e) => setEmails(e.target.value)} placeholder={"a@example.com\nb@example.com"} />
+        onChange={(e) => setEmails(e.target.value)} placeholder={"a@example.com\nb@example.com"} aria-label="邀请邮箱列表，每行一个" />
       <div className="flex flex-wrap items-center gap-3">
         <select className="field !w-40" value={role}
           onChange={(e) => setRole(e.target.value as "USER" | "ADMIN")} aria-label="角色">
@@ -60,9 +60,9 @@ export function BulkInviteClient() {
       {results.length > 0 && (
         <div className="space-y-2">
           {results.map((r) => (
-            <div key={r.email} className="flex flex-wrap justify-between gap-2 rounded-2xl bg-white/55 px-4 py-3 text-[14px]">
+            <div key={r.email} className="flex flex-wrap justify-between gap-2 rounded-2xl bg-white/55 dark:bg-white/10 px-4 py-3 text-[14px]">
               <span className="font-medium">{r.email}</span>
-              <span className="text-[#6e6e73]">{STATUS_LABEL[r.status]}{r.message ? ` · ${r.message}` : ""}</span>
+              <span className="text-[#6e6e73] dark:text-[#b8b8c0]">{STATUS_LABEL[r.status]}{r.message ? ` · ${r.message}` : ""}</span>
             </div>
           ))}
         </div>

@@ -47,18 +47,22 @@ export async function saveConnectedAccount(input: {
   const email = input.emailAddress.trim().toLowerCase();
   const { data: existing } = await admin.from("email_accounts").select("*")
     .eq("user_id", input.userId).eq("provider", input.provider).eq("email_address", email).maybeSingle();
-  const { count } = await admin.from("email_accounts")
-    .select("id", { count: "exact", head: true }).eq("user_id", input.userId);
+  const { count: defaultCount } = await admin.from("email_accounts")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", input.userId).eq("is_default", true);
   let account = existing;
   if (account) {
-    const { data } = await admin.from("email_accounts").update({
+    const { data, error: updateError } = await admin.from("email_accounts").update({
       connection_status: "CONNECTED", last_verified_at: new Date().toISOString(),
+      // Reconnecting the only mailbox restores it as default sender.
+      ...((defaultCount ?? 0) === 0 ? { is_default: true } : {}),
     }).eq("id", account.id).select("*").single();
+    if (updateError || !data) throw new ApiError(500, "SAVE_FAILED", "保存邮箱账号失败");
     account = data ?? account;
   } else {
     const { data, error } = await admin.from("email_accounts").insert({
       user_id: input.userId, provider: input.provider, email_address: email,
-      connection_status: "CONNECTED", is_default: (count ?? 0) === 0,
+      connection_status: "CONNECTED", is_default: (defaultCount ?? 0) === 0,
       last_verified_at: new Date().toISOString(),
     }).select("*").single();
     if (error || !data) throw new ApiError(500, "SAVE_FAILED", "保存邮箱账号失败");
@@ -67,17 +71,18 @@ export async function saveConnectedAccount(input: {
   const encrypted = encryptSecret(input.credentialJson);
   const { data: cred } = await admin.from("email_credentials").select("id")
     .eq("email_account_id", account.id).maybeSingle();
-  if (cred) {
-    await admin.from("email_credentials").update({
-      credential_type: input.credentialType, encrypted_payload: encrypted,
-      encryption_version: "v1", updated_at: new Date().toISOString(),
-    }).eq("id", cred.id);
-  } else {
-    await admin.from("email_credentials").insert({
-      email_account_id: account.id, credential_type: input.credentialType,
-      encrypted_payload: encrypted, encryption_version: "v1",
-    });
-  }
+  // A CONNECTED account without a stored credential can never send;
+  // surface the failure instead of reporting a false success.
+  const { error: credError } = cred
+    ? await admin.from("email_credentials").update({
+        credential_type: input.credentialType, encrypted_payload: encrypted,
+        encryption_version: "v1", updated_at: new Date().toISOString(),
+      }).eq("id", cred.id)
+    : await admin.from("email_credentials").insert({
+        email_account_id: account.id, credential_type: input.credentialType,
+        encrypted_payload: encrypted, encryption_version: "v1",
+      });
+  if (credError) throw new ApiError(500, "SAVE_FAILED", "保存邮箱凭证失败，请重新连接");
   await writeAudit(input.userId, "EMAIL_ACCOUNT_CONNECTED", "email_account", account.id, { provider: input.provider });
   return account;
 }

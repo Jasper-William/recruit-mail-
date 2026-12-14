@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Notice } from "@/components/layout/Notice";
 import { apiFetch, newIdempotencyKey, type EmailAccount } from "@/components/ui/client-api";
 import { parseRecipients, parseCsvRecipients, parseRecipientRows, type RecipientParseResult } from "@/lib/validation/recipients";
-import { campaignStatusLabel, errorHint, formatDateTime, messageStatusLabel } from "@/lib/email/labels";
+import { campaignStatusLabel, errorHint, formatDateTime, messageStatusLabel, providerLabel } from "@/lib/email/labels";
 
 interface CampaignStatus {
   id: string; status: string; total_recipients: number;
@@ -132,15 +132,15 @@ export function BulkSendClient() {
 
         <label className="block text-[15px] font-semibold">发件邮箱
           {accounts.length === 0 ? (
-            <span className="mt-3 block text-[15px] font-normal text-[#6e6e73]">
-              暂无可用邮箱。<Link className="font-semibold text-[#1d1d1f] underline" href="/email-accounts">去连接邮箱</Link>
+            <span className="mt-3 block text-[15px] font-normal text-[#6e6e73] dark:text-[#b8b8c0]">
+              暂无可用邮箱。<Link className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] underline" href="/email-accounts">去连接邮箱</Link>
             </span>
           ) : (
             <select className="field mt-2" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
               <option value="">请选择发件邮箱</option>
               {accounts.map((a) => (
                 <option key={a.id} value={a.id} disabled={a.connection_status !== "CONNECTED"}>
-                  {a.email_address}（{a.provider}{a.is_default ? " · 默认" : ""}{a.connection_status !== "CONNECTED" ? " · 授权失效" : ""}）
+                  {a.email_address}（{providerLabel(a.provider)}{a.is_default ? " · 默认" : ""}{a.connection_status !== "CONNECTED" ? " · 授权失效" : ""}）
                 </option>
               ))}
             </select>
@@ -157,12 +157,12 @@ export function BulkSendClient() {
               导入 Excel / CSV
               <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onImportFile(f); }} />
             </label>
-            <p className="text-[14px] text-[#6e6e73]" aria-live="polite">
+            <p className="text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]" aria-live="polite">
               输入 {parsed.total} · 有效 {parsed.valid.length} · 重复 {parsed.duplicates.length} · 无效 {parsed.invalid.length}
               {parsed.invalid.length > 0 && `（无效：${parsed.invalid.slice(0, 5).join("、")}${parsed.invalid.length > 5 ? "…" : ""}）`}
             </p>
           </div>
-          <p className="mt-2 text-[13px] text-[#8a8a92]">每位收件人都会收到一封独立邮件，不会出现在同一封邮件的收件人列表中。请确认你有权联系名单中的人。</p>
+          <p className="mt-2 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">每位收件人都会收到一封独立邮件，不会出现在同一封邮件的收件人列表中。请确认你有权联系名单中的人。</p>
         </div>
 
         <label className="block text-[15px] font-semibold">邮件标题
@@ -172,10 +172,10 @@ export function BulkSendClient() {
           <textarea className="field mt-2 min-h-[180px]" value={body} onChange={(e) => setBody(e.target.value)} placeholder="请输入固定话术正文，换行会被保留。" />
         </label>
 
-        <div className="rounded-3xl bg-white/55 px-6 py-5 text-[15px] leading-relaxed">
+        <div className="rounded-3xl bg-white/55 dark:bg-white/10 px-6 py-5 text-[15px] leading-relaxed">
           <p className="font-semibold">发送预览</p>
-          <p className="mt-2 text-[#42424a]">实际发送人数：{parsed.valid.length} 人 · 重复 {parsed.duplicates.length} 人将去重 · 无效 {parsed.invalid.length} 人不会发送。</p>
-          <p className="mt-1 text-[#6e6e73]">发送速度受发件服务商限制，系统会逐封排队发送。</p>
+          <p className="mt-2 text-[#42424a] dark:text-[#e8e8ec]">实际发送人数：{parsed.valid.length} 人 · 重复 {parsed.duplicates.length} 人将去重 · 无效 {parsed.invalid.length} 人不会发送。</p>
+          <p className="mt-1 text-[#6e6e73] dark:text-[#b8b8c0]">发送速度受发件服务商限制，系统会逐封排队发送。</p>
           <label className="mt-4 flex items-start gap-3">
             <input type="checkbox" className="mt-1 h-4 w-4" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
             <span>我已核对发件邮箱、收件人、标题和正文，并确认有权联系这些收件人。</span>
@@ -183,12 +183,12 @@ export function BulkSendClient() {
         </div>
 
         {campaign && (
-          <div className="rounded-3xl bg-white/55 px-6 py-5 text-[15px]" aria-live="polite">
+          <div className="rounded-3xl bg-white/55 dark:bg-white/10 px-6 py-5 text-[15px]" aria-live="polite">
             <p className="font-semibold">任务状态：{campaignStatusLabel(campaign.status)}</p>
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e3e6ee]">
-              <div className="h-full rounded-full bg-[#1d1d1f] transition-all" style={{ width: `${campaign.total_recipients ? Math.round((done / campaign.total_recipients) * 100) : 0}%` }} />
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[#e3e6ee] dark:bg-white/15">
+              <div className="h-full rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7] transition-all" style={{ width: `${campaign.total_recipients ? Math.round((done / campaign.total_recipients) * 100) : 0}%` }} />
             </div>
-            <p className="mt-3 text-[#42424a]">总计 {campaign.total_recipients} · 服务商已接受 {campaign.accepted_count} · 失败 {campaign.failed_count} · 待处理 {campaign.queued_count} · 已取消 {campaign.cancelled_count}</p>
+            <p className="mt-3 text-[#42424a] dark:text-[#e8e8ec]">总计 {campaign.total_recipients} · 服务商已接受 {campaign.accepted_count} · 失败 {campaign.failed_count} · 待处理 {campaign.queued_count} · 已取消 {campaign.cancelled_count}</p>
             {!["COMPLETED", "PARTIALLY_FAILED", "FAILED", "CANCELLED"].includes(campaign.status) && (
               <button className="btn-ghost mt-4 !py-2.5" type="button" onClick={onCancel}>取消尚未发送的任务</button>
             )}
@@ -196,14 +196,14 @@ export function BulkSendClient() {
               <button className="btn-ghost mt-4 !py-2.5" type="button" onClick={onRetryFailed}>仅重试失败任务</button>
             )}
             {(campaign.recipients ?? []).filter((r) => r.status === "FAILED" || r.status === "UNKNOWN").length > 0 && (
-              <ul className="mt-4 space-y-1.5 text-[14px] text-[#42424a]">
+              <ul className="mt-4 space-y-1.5 text-[14px] text-[#42424a] dark:text-[#e8e8ec]">
                 {(campaign.recipients ?? []).filter((r) => r.status === "FAILED" || r.status === "UNKNOWN").slice(0, 20).map((r) => (
                   <li key={r.id}>
                     {r.recipient_email} · {messageStatusLabel(r.status)}
                     {typeof r.attempt_count === "number" && r.attempt_count > 0 ? ` · 已尝试 ${r.attempt_count} 次` : ""}
                     {r.last_attempt_at ? ` · 最近尝试 ${formatDateTime(r.last_attempt_at)}` : ""}
-                    {errorHint(r.last_error_code) ? <span className="block text-red-700">{errorHint(r.last_error_code)}</span> : null}
-                    {r.last_error_message ? <span className="block text-[#8a8a92]">{r.last_error_message}</span> : null}
+                    {errorHint(r.last_error_code) ? <span className="block text-red-700 dark:text-red-300">{errorHint(r.last_error_code)}</span> : null}
+                    {r.last_error_message ? <span className="block text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">{r.last_error_message}</span> : null}
                   </li>
                 ))}
               </ul>

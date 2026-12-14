@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Recruit Mail",
-  description: "用更智能的方式，触达合适的人才。",
+  title: "Link-HR",
+  description: "让生命得以绽放。AI 寻访、候选人库与邮件触达。",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

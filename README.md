@@ -9,6 +9,8 @@
 https://linktalent.work（Vercel，sin1），同事试用/运营期。
 邀请（QQ/Gmail）、DeepSeek 生成、Gmail 单发、批量队列均已真实验证；
 Outlook 因无 Microsoft 租户 BLOCKED（负责人接受风险交付）。
+V2.0.1（组织账号/AI 寻访/CV Discovery/个人设置/Phase 5–7）已在本地
+IMPLEMENTED + TESTED，未推送未上线，见 `docs/V2_0_1_PHASE567.md`。
 
 **新成员先读 [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md)**：
 产品定位、真实状态、前端/UI、后端 API、数据与队列、安全、环境变量、
@@ -32,7 +34,7 @@ npm run dev
 ```bash
 npm run lint
 npm run typecheck
-npm test          # 85 个单元测试
+npm test          # 186 个单元测试
 npm run build
 npm run test:e2e  # Playwright E2E + 截图
 ```

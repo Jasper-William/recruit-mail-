@@ -25,14 +25,16 @@ export async function PageShell({
       <TopBar
         emailStatus={email.status}
         emailLabel={email.label}
-        userEmail={user.email}
-        userInitial={(user.email[0] || "M").toUpperCase()}
+        userEmail={user.username || user.email}
+        userName={user.display_name || undefined}
+        userAvatar={user.avatar_url}
+        userInitial={((user.display_name || user.username || user.email)[0] || "M").toUpperCase()}
         isAdmin={user.role === "ADMIN"}
         isLoggedIn
       />
       <section className="relative z-10 mx-auto max-w-4xl px-6 pb-24 pt-12">
         <h1 className="text-center text-[32px] font-semibold tracking-[0.01em] sm:text-[38px]">{title}</h1>
-        {description && <p className="mt-3 text-center text-[16px] text-[#6e6e73]">{description}</p>}
+        {description && <p className="mt-3 text-center text-[16px] text-[#6e6e73] dark:text-[#b8b8c0]">{description}</p>}
         <div className="mt-10">{children}</div>
       </section>
     </main>

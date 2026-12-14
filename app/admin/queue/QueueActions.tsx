@@ -40,7 +40,7 @@ export function QueueActions({
     }
   }
 
-  if (cancellable === 0 && failed === 0) return <span className="text-[#6e6e73]">—</span>;
+  if (cancellable === 0 && failed === 0) return <span className="text-[#6e6e73] dark:text-[#b8b8c0]">—</span>;
   return (
     <span className="block">
       <span className="flex flex-wrap gap-2">
@@ -57,8 +57,8 @@ export function QueueActions({
           </button>
         )}
       </span>
-      {message && <span className="mt-2 block text-[13px] text-[#3f6d4e]">{message}</span>}
-      {error && <span className="mt-2 block text-[13px] text-[#b3261e]">{error}</span>}
+      {message && <span className="mt-2 block text-[13px] text-[#3f6d4e] dark:text-[#93d3a8]">{message}</span>}
+      {error && <span className="mt-2 block text-[13px] text-[#b3261e] dark:text-[#ff9d94]">{error}</span>}
     </span>
   );
 }

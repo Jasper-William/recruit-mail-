@@ -287,3 +287,34 @@ Nothing in this round is VERIFIED on Preview yet.
 - 数据导出 /admin/exports：用户列表/发送历史/审计日志 CSV（Excel 可打开、公式注入防护、上限 5000 行），管理员专属、导出审计，不含正文/凭证。
 - 异常提醒与最近账号活动（概览区块）：UNKNOWN、失败激增（今日 vs 昨日）、授权失效提醒卡片；无独立登录记录表，如实说明并展示审计中的激活/邀请/邮箱连接事件，不编造登录记录。
 - 测试：lint/typecheck PASS，单元 18 文件/114 测试全过，build PASS，E2E 8/8（Supabase 测试替身）。真实数据验证与视觉 ACCEPTED 待上线后。
+
+## 2026-12-14 V2.0.1 第一阶段
+
+- 组织/用户名账号/强制改密、Dashboard 三入口、候选人库、Exa PoC 接口、ClamAV Worker 接口与骨架、迁移 0007（未执行生产）。详见 docs/V2_0_1_PHASE1.md。状态 IMPLEMENTED + TESTED，未推送未上线。
+
+## 2026-12-14 V2.0.1 第二阶段 CV Discovery + 邮件枢纽
+
+- 迁移 0008（未执行）：talent_searches/talent_search_results（来源 Gate）/candidate_cvs（扫描状态机、30 天到期）、私有 bucket candidate-cvs、组织隔离 RLS。
+- Gate（https PDF/DOCX 直链 ALLOWED、网页/未知 REVIEW 人工确认、登录墙/内网/IP BLOCKED）、魔数校验、SSRF 防护抓取（逐跳 DNS 私网拦截、10MB、超时）、私有存储 + ClamAV 扫描状态、未配置如实 NOT_CONFIGURED 不可下载、签名 URL 下载（仅 CLEAN）、30 天清理 cron、一键建档防重复、搜索历史。
+- 邮件触达枢纽 /mail：批量发送与 AI 生成邮件（点对点）双卡并列，顶栏与 Dashboard 改链 /mail。
+- 详见 docs/V2_0_1_PHASE2.md。lint/typecheck PASS，单元 20 文件/141 测试 PASS，build PASS，E2E 9/9；/mail 1440 截图目视确认。状态 IMPLEMENTED + TESTED，未推送未上线；真实 Supabase/Storage/ClamAV/Exa 未验证。
+
+## 2026-12-14 本人账号管理（个人设置）
+- /settings 个人设置页（头像菜单「个人设置」入口）：自定义显示名字、头像上传/移除（PNG/JPG/WebP、魔数校验、≤512KB，存 profiles.avatar_url 数据 URL，顶栏与菜单同步显示）、修改密码（验旧密码）、查看用户名/角色/所属公司/发件邮箱状态。
+- API：PATCH /api/profile、POST|DELETE /api/profile/avatar、POST /api/profile/password，均 requireUser 会话身份，改名/改头像/改密码审计；迁移 0009 加法 avatar_url（未执行，头像保存前需先执行，API 未就绪时明确提示）。
+- 测试：lint/typecheck PASS，单元 21 文件/145 测试 PASS，build PASS，E2E 10/10（Supabase 测试替身）；settings 1440 截图目视确认。状态 IMPLEMENTED + TESTED，未推送未上线；真实 Supabase 头像保存/改密未验证。
+
+## 2026-12-14 Phase 0–4 全面检查 + Phase 5/6/7（IMPLEMENTED + TESTED，未推送未上线）
+- 全面检查（代码/测试/文档/路由/权限/迁移）：无 P0；P1 12 项修复
+  （SSRF 尾点绕过/IPv6 私网漏检/非 443 端口、SMTP 守卫统一强校验、
+  candidate_cvs RLS 泄露 storage_path 新增迁移 0010、勿扰 fail-closed、
+  过期 CLEAN CV 不复用、建号回滚、邮箱连接假成功、搜索过滤注入、
+  分页 NaN、改密限流、cron 常量时间比较、队列聚合优化）。
+- Phase 5 前端：全站中文标签清理、跟随系统明暗主题全站可读、
+  移动端主导航、aria-label/焦点/对比/alt 基础；62 张明/暗×390/768/1440
+  截图存 ~/workspace/your_files/v2-preview/phase5/，横向溢出全 0。
+- Phase 6 邮件回归：新增行为级 mock 测试（Gmail/Outlook 分类、DeepSeek
+  未配置/错误、队列不变量、隔离）；真实邮件验证状态不变，本轮未发真实邮件。
+- Phase 7 安全：RLS/Storage/SSRF/上传/队列/过期删除审查与矩阵测试。
+- 证据：lint/typecheck PASS，单元 25 文件/186 PASS，build PASS（75 路由），
+  E2E 12/12（测试替身）。详见 docs/V2_0_1_PHASE567.md（含 Phase 8 前置清单）。

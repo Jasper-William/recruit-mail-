@@ -62,7 +62,7 @@ export function SettingsClient() {
           每人每日批量上限（人）
           <input className="field mt-2" type="number" min={1} value={bulk}
             onChange={(e) => setBulk(e.target.value)} />
-          <span className="mt-1 block text-[13px] font-normal text-[#6e6e73]">
+          <span className="mt-1 block text-[13px] font-normal text-[#6e6e73] dark:text-[#b8b8c0]">
             按 Asia/Shanghai 自然日统计每位用户创建的批量任务收件人数。
           </span>
         </label>
@@ -75,7 +75,7 @@ export function SettingsClient() {
           {busy ? "保存中…" : "保存限额"}
         </button>
         {meta && (
-          <p className="text-[13px] text-[#8a8a92]">
+          <p className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">
             当前来源：{meta.source === "db" ? "数据库设置" : "环境变量默认值"}
           </p>
         )}

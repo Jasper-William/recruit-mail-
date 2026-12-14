@@ -60,7 +60,7 @@ export default async function AdminAuditPage({
         <AdminNav active="/admin/audit" />
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="审计日志">
           <form method="get" className="grid gap-3 sm:grid-cols-3">
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               操作类型
               <select name="action" defaultValue={action} className="field mt-1.5 w-full">
                 <option value="">全部操作</option>
@@ -69,7 +69,7 @@ export default async function AdminAuditPage({
                 ))}
               </select>
             </label>
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               操作人
               <select name="actor" defaultValue={actor} className="field mt-1.5 w-full">
                 <option value="">全部用户</option>
@@ -84,11 +84,11 @@ export default async function AdminAuditPage({
             </div>
           </form>
 
-          <p className="mt-6 text-[13px] text-[#6e6e73]">共 {total} 条 · 第 {page} / {totalPages} 页</p>
+          <p className="mt-6 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">共 {total} 条 · 第 {page} / {totalPages} 页</p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-[14px]">
               <thead>
-                <tr className="border-b border-[#d8dce6] text-[#6e6e73]">
+                <tr className="border-b border-[#d8dce6] dark:border-white/15 text-[#6e6e73] dark:text-[#b8b8c0]">
                   <th className="py-3 pr-4 font-medium">时间</th>
                   <th className="py-3 pr-4 font-medium">操作人</th>
                   <th className="py-3 pr-4 font-medium">操作</th>
@@ -97,7 +97,7 @@ export default async function AdminAuditPage({
               </thead>
               <tbody>
                 {logs.map((log) => (
-                  <tr key={log.id} className="border-b border-white/70 align-top">
+                  <tr key={log.id} className="border-b border-white/70 dark:border-white/15 align-top">
                     <td className="py-3.5 pr-4 whitespace-nowrap">{formatDateTime(log.created_at)}</td>
                     <td className="py-3.5 pr-4">
                       {log.actor_user_id
@@ -117,12 +117,12 @@ export default async function AdminAuditPage({
                 ))}
               </tbody>
             </table>
-            {logs.length === 0 && <p className="py-10 text-center text-[#6e6e73]">暂无审计记录。</p>}
+            {logs.length === 0 && <p className="py-10 text-center text-[#6e6e73] dark:text-[#b8b8c0]">暂无审计记录。</p>}
           </div>
 
           <div className="mt-6 flex items-center justify-center gap-3 text-[14px]">
             {page > 1 && <Link className="btn-ghost !px-4 !py-2" href={pageHref(page - 1)}>上一页</Link>}
-            <span className="text-[#6e6e73]">{page} / {totalPages}</span>
+            <span className="text-[#6e6e73] dark:text-[#b8b8c0]">{page} / {totalPages}</span>
             {page < totalPages && <Link className="btn-ghost !px-4 !py-2" href={pageHref(page + 1)}>下一页</Link>}
           </div>
         </section>

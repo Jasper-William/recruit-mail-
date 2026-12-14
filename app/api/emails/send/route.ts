@@ -36,7 +36,16 @@ export async function POST(request: Request) {
       subject: input.subject, sending_type: input.source, status: "PROCESSING",
       idempotency_key: input.idempotencyKey,
     }).select("*").single();
-    if (insertError || !record) throw new ApiError(500, "CREATE_FAILED", "创建发送记录失败");
+    if (insertError || !record) {
+      // Concurrent duplicate submit lost the unique-key race: return the
+      // winner instead of a 500, and never send twice.
+      if (insertError?.code === "23505") {
+        const { data: winner } = await admin.from("email_messages").select("*")
+          .eq("user_id", user.id).eq("idempotency_key", input.idempotencyKey).maybeSingle();
+        if (winner) return ok({ status: winner.status, messageId: winner.id, deduplicated: true });
+      }
+      throw new ApiError(500, "CREATE_FAILED", "创建发送记录失败");
+    }
 
     try {
       const provider = await providerForAccount(account);

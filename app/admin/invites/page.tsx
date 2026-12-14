@@ -50,13 +50,13 @@ export default async function AdminInvitesPage() {
         <div className="glass space-y-4 rounded-[36px] px-7 py-8 sm:px-10">
           <h2 className="text-[19px] font-semibold">待激活（{pending?.length ?? 0}）</h2>
           {(pending ?? []).length === 0 && (
-            <p className="text-[15px] text-[#6e6e73]">没有待激活账号。</p>
+            <p className="text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">没有待激活账号。</p>
           )}
           {(pending ?? []).map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white/55 px-5 py-4">
+            <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white/55 dark:bg-white/10 px-5 py-4">
               <div>
                 <p className="font-semibold">{p.email}</p>
-                <p className="mt-1 text-[13px] text-[#6e6e73]">
+                <p className="mt-1 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
                   {p.role === "ADMIN" ? "管理员" : "普通用户"} · 邀请于{" "}
                   {new Date(p.created_at).toLocaleString("zh-CN")}
                 </p>
@@ -71,17 +71,17 @@ export default async function AdminInvitesPage() {
         <div className="glass space-y-4 rounded-[36px] px-7 py-8 sm:px-10">
           <h2 className="text-[19px] font-semibold">邀请记录</h2>
           {(records ?? []).length === 0 && (
-            <p className="text-[15px] text-[#6e6e73]">暂无邀请记录。</p>
+            <p className="text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">暂无邀请记录。</p>
           )}
           {(records ?? []).map((r) => (
-            <div key={r.id} className="flex flex-wrap justify-between gap-2 rounded-2xl bg-white/55 px-4 py-3 text-[14px]">
+            <div key={r.id} className="flex flex-wrap justify-between gap-2 rounded-2xl bg-white/55 dark:bg-white/10 px-4 py-3 text-[14px]">
               <span>
                 {auditActionLabel(r.action)}
                 {r.target_id && emailById.get(r.target_id)
                   ? ` · ${emailById.get(r.target_id)}`
                   : ""}
               </span>
-              <span className="text-[#6e6e73]">
+              <span className="text-[#6e6e73] dark:text-[#b8b8c0]">
                 {new Date(r.created_at).toLocaleString("zh-CN")}
               </span>
             </div>
