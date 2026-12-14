@@ -16,7 +16,13 @@ export function EmailAccountsClient() {
 function EmailAccountsInner() {
   const searchParams = useSearchParams();
   const [accounts, setAccounts] = useState<EmailAccount[]>([]);
-  const [error, setError] = useState(searchParams.get("error") ? "邮箱连接未完成，请重试。" : "");
+  const [error, setError] = useState(
+    searchParams.get("error") === "outlook_developing"
+      ? "功能正在开发中..."
+      : searchParams.get("error")
+        ? "邮箱连接未完成，请重试。"
+        : "",
+  );
   const [notice, setNotice] = useState(searchParams.get("connected") ? "邮箱连接成功。" : "");
   const [smtp, setSmtp] = useState({ emailAddress: "", host: "", port: 587, secure: false, username: "", password: "" });
   const [busy, setBusy] = useState(false);
@@ -85,7 +91,7 @@ function EmailAccountsInner() {
           <div className="glass rounded-[36px] px-8 py-9">
             <h2 className="text-[20px] font-semibold">Outlook / Microsoft 365</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73]">通过 Microsoft 官方授权连接，仅申请发送邮件所需的最小权限。</p>
-            <button className="btn-primary mt-6" type="button" onClick={() => startOAuth("microsoft")}>连接 Outlook</button>
+            <button className="btn-primary mt-6" type="button" onClick={() => { setNotice(""); setError("功能正在开发中..."); }}>连接 Outlook</button>
           </div>
           <div className="glass rounded-[36px] px-8 py-9">
             <h2 className="text-[20px] font-semibold">Gmail / Google Workspace</h2>

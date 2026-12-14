@@ -4,6 +4,10 @@ const ITEMS = [
   { href: "/admin", label: "概览" },
   { href: "/admin/history", label: "发送记录" },
   { href: "/admin/users", label: "用户" },
+  { href: "/admin/invites", label: "邀请" },
+  { href: "/admin/suppression", label: "勿扰名单" },
+  { href: "/admin/announcements", label: "公告" },
+  { href: "/admin/settings", label: "设置" },
   { href: "/admin/audit", label: "审计" },
 ] as const;
 

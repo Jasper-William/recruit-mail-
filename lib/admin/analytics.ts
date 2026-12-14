@@ -165,6 +165,14 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CAMPAIGN_CREATED: "创建批量任务",
   CAMPAIGN_STARTED: "开始批量发送",
   CAMPAIGN_CANCELLED: "取消批量任务",
+  USERS_BULK_INVITED: "批量邀请用户",
+  SETTINGS_UPDATED: "更新发送限额",
+  SUPPRESSION_ADDED: "加入勿扰名单",
+  SUPPRESSION_REMOVED: "移出勿扰名单",
+  ANNOUNCEMENT_CREATED: "发布公告",
+  ANNOUNCEMENT_ENABLED: "启用公告",
+  ANNOUNCEMENT_DISABLED: "停用公告",
+  ANNOUNCEMENT_DELETED: "删除公告",
 };
 
 export function auditActionLabel(action: string): string {

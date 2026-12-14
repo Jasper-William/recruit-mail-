@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import { setOAuthState } from "@/lib/email/oauth-flow";
-import { ApiError, configMissing, fail } from "@/lib/utils/api";
+import { ApiError, fail } from "@/lib/utils/api";
 import { env } from "@/lib/utils/env";
 
 export const runtime = "nodejs";
@@ -10,7 +10,10 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     await requireUser();
-    if (!process.env.MICROSOFT_CLIENT_ID) configMissing("MICROSOFT_CLIENT_ID");
+    // Outlook is not configured yet (no Microsoft tenant): show a clean
+    // "功能正在开发中..." notice instead of a raw config error page.
+    if (!process.env.MICROSOFT_CLIENT_ID || !process.env.MICROSOFT_CLIENT_SECRET)
+      return NextResponse.redirect(new URL("/email-accounts?error=outlook_developing", env.appUrl()));
     const { state, codeChallenge } = await setOAuthState("microsoft");
     const tenant = process.env.MICROSOFT_TENANT_ID || "common";
     const params = new URLSearchParams({

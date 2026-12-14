@@ -4,6 +4,7 @@ import { checkSuppression, getOwnedAccount } from "@/lib/email/accounts";
 import { campaignCreateSchema } from "@/lib/validation/schemas";
 import { parseRecipients } from "@/lib/validation/recipients";
 import { ApiError, fail, ok } from "@/lib/utils/api";
+import { checkDailyBulkLimit, getAppSettings, shanghaiDayStartIso } from "@/lib/admin/settings";
 
 export const runtime = "nodejs";
 
@@ -36,6 +37,20 @@ export async function POST(request: Request) {
     const max = Number(process.env.BULK_MAX_RECIPIENTS || 500);
     if (sendable.length === 0) throw new ApiError(400, "NO_VALID_RECIPIENTS", "没有可发送的有效收件人");
     if (sendable.length > max) throw new ApiError(400, "TOO_MANY_RECIPIENTS", `单批次最多发送 ${max} 人`);
+    // Admin-tunable per-user daily bulk limit (app_settings, migration 0006;
+    // falls back to env defaults until applied). Usage = recipients in
+    // campaigns this user created today (Asia/Shanghai).
+    const [{ settings }, { data: todayCampaigns }] = await Promise.all([
+      getAppSettings(),
+      admin.from("email_campaigns").select("total_recipients")
+        .eq("user_id", user.id).gte("created_at", shanghaiDayStartIso()),
+    ]);
+    const usedToday = (todayCampaigns ?? []).reduce(
+      (sum, c) => sum + (Number(c.total_recipients) || 0), 0);
+    const daily = checkDailyBulkLimit(usedToday, sendable.length, settings.bulkDailyLimitPerUser);
+    if (!daily.allowed)
+      throw new ApiError(429, "DAILY_BULK_LIMIT",
+        `今日批量发送额度不足：每日上限 ${settings.bulkDailyLimitPerUser} 人，已用 ${usedToday} 人，剩余 ${daily.remaining} 人`);
 
     const { data: campaign, error } = await admin.from("email_campaigns").insert({
       user_id: user.id, sender_account_id: account.id,

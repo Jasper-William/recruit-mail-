@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { TopBar } from "@/components/layout/TopBar";
 import { requirePageUserWithMailbox } from "@/lib/auth/session";
+import { getActiveAnnouncements } from "@/lib/admin/settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Page-level login protection (P0-01): only ACTIVE users see the homepage.
-  const { user, mailbox: email } = await requirePageUserWithMailbox();
+  const [{ user, mailbox: email }, announcements] = await Promise.all([
+    requirePageUserWithMailbox(),
+    getActiveAnnouncements(),
+  ]);
 
   return (
     <main className="relative min-h-screen overflow-hidden">
@@ -20,6 +24,17 @@ export default async function HomePage() {
         isAdmin={user.role === "ADMIN"}
         isLoggedIn
       />
+
+      {announcements.length > 0 && (
+        <div className="relative z-10 mx-auto mt-6 w-full max-w-3xl space-y-3 px-6">
+          {announcements.map((a) => (
+            <div key={a.id} className="glass rounded-[24px] px-6 py-4 text-left" role="status">
+              <p className="text-[15px] font-semibold">{a.title}</p>
+              <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-[#6e6e73]">{a.body}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-[8vh] text-center sm:pt-[10vh]">
         <h1 className="text-[34px] font-semibold leading-[1.25] tracking-[0.01em] text-[#1d1d1f] sm:text-[44px] lg:text-[48px]">

@@ -271,3 +271,12 @@ Nothing in this round is VERIFIED on Preview yet.
 - /admin/audit 操作审计：操作类型/操作人筛选分页，中文标签。
 - /admin 首页新增近 7/30 天发送与 AI 趋势（CSS 柱状，上海时区）与失败原因分布；后台导航统一（概览/发送记录/用户/审计）。
 - 全部仅管理员、真实查库、不展示正文/凭证。lint/typecheck PASS，单元 16 文件/99 测试 PASS，build PASS，E2E 6/6（测试替身）。待负责人审批上线后真实数据验证。
+
+## 2026-12-14 管理后台第二批（IMPLEMENTED + TESTED，未上线）
+- 发送限额设置 /admin/settings：app_settings 表（迁移 0006），每人每日批量上限（上海自然日）+ AI 每小时上限，后台可调；批量创建/AI 生成强制执行；迁移未执行时回退 env 默认值不报错，保存返回明确提示。
+- 勿扰名单 /admin/suppression：增删查、粘贴多行批量导入、审计。
+- 系统公告 /admin/announcements：发布/停用/删除，登录用户首页可见（迁移 0006 announcements 表，未执行时首页不展示不报错）。
+- 邀请管理 /admin/invites：批量邀请（≤50，逐个结果）、待激活列表、邀请记录。
+- Outlook 未配置时点击「连接 Outlook」只显示「功能正在开发中...」不跳转；服务端 microsoft oauth start 未配置时重定向回邮箱页显示同一提示，不再返回乱码报错。
+- 测试：lint/typecheck PASS，单元 17 文件/107 测试全过，build PASS，E2E 7/7（Supabase 测试替身）。
+- 待办：负责人 Supabase 执行迁移 0006 后限额保存与公告才完全生效；真实数据验证与视觉 ACCEPTED 待上线后。
