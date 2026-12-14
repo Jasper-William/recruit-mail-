@@ -29,7 +29,9 @@ Mobile (390px): brand, mailbox pill and avatar fit on one line; cards stack.
   proportions moved closer to the reference.
 
 ## Remaining
-- Owner visual ACCEPTED decision still required.
+- Owner visual ACCEPTED recorded 2026-12-13. Brand since updated to
+  Link-HR 邮件工作平台 + 02 tech-flower logo (top bar/login/invite/icon);
+  screenshots predate the brand change.
 - Screenshots and DESIGN_REFERENCE.png are binary files; the GitHub
   snapshot push channel cannot upload them, so they exist locally until an
   approved binary-upload route is used.

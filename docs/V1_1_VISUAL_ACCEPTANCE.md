@@ -1,5 +1,7 @@
 # Recruit Mail V1.1.0 Visual Acceptance
 
+> 历史文档（审计/验收证据）。当前状态以 `docs/PROJECT_OVERVIEW.md` 为准（2026-12-14）。
+
 Date: 2026-12-13. Design direction is frozen: Apple-inspired Liquid
 Glass, light gray/white, minimal homepage with exactly two core cards,
 no sidebar/KPI/charts. This audit did not redesign anything.

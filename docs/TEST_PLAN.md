@@ -8,11 +8,17 @@ Automated (Vitest, `npm test`):
 - SMTP SSRF guard (SEC-10), mode input validation (AI-04), header injection.
 - Profile status machine INVITED/ACTIVE/DISABLED and page-guard structure (P0-01..P0-03).
 - Queue exponential backoff and queue/history structure (P0-04/P0-05).
-- Latest run 2026-12-12: 6 files, 30 tests passed; lint/typecheck/build passed (27 routes). Unit TESTED only — no integration/E2E VERIFIED yet.
+- Latest: 14 files, 85 unit tests passed; Playwright E2E 4/4 (auth
+  redirects, homepage two entries, bulk shell; screenshots.spec.ts
+  regenerates 25 screenshots at 1440/1280/768/390 using a local Supabase
+  test double — layout evidence only, not real integration).
+  lint/typecheck/build pass.
 
-Still required before production (need real accounts/credentials):
-- Supabase RLS cross-user tests, admin invite/disable flow (SEC-01..07).
-- Outlook/Gmail OAuth with test accounts, token revoke/refresh.
-- SMTP test mailbox send; bulk queue end-to-end with test recipients only.
-- E2E: login, homepage navigation, bulk import/preview, AI draft edit/send, history, admin.
-- Visual screenshots at 1440x900, 1280x800, 768, 390 compared with DESIGN_REFERENCE.png.
+Real-environment VERIFIED: admin login, invite QQ+Gmail, DeepSeek
+JD+resume, Gmail connect+single send, bulk 2-recipient send,
+production domain. See PROJECT_OVERVIEW §2.
+
+Still open: cross-user isolation (two real accounts), SMTP real
+mailbox, Outlook (BLOCKED, no tenant), Gmail revoke/refresh,
+XLSX real file, remaining AI matrix (JD-only/resume-only/tones),
+bulk negative cases at scale.

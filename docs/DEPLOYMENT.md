@@ -1,24 +1,34 @@
 # Deployment
 
-## Preview first
-1. Repo already exists: private GitHub `Jasper-William/recruit-mail-` (trailing hyphen kept by owner decision), Draft PR #2 open — do not merge without owner acceptance. Push correction commits to `feature/full-stack-v1` only.
-2. Vercel project `recruit-mail` linked; Preview READY at the stable branch alias (sin1). Do not connect a Production domain without owner approval.
-3. Set Preview environment variables from `.env.example` (separate Supabase project from Production).
-4. Run `supabase/migrations/0001_init.sql` then `0002_queue_lease_history.sql` on the Preview database.
-5. Register OAuth redirect URIs for the Preview URL (Microsoft/Google consoles).
-6. Deploy Preview; verify build, login protection, `/api/health`, homepage on desktop/mobile.
-7. Only send test mail to owner-approved test mailboxes.
+## Current deployment (2026-12-14)
+- Private GitHub repo `Jasper-William/recruit-mail-` (trailing hyphen kept
+  by owner decision). PR #2 merged to `main` 2026-12-13; `main` is the
+  production branch. Local work branch `feature/full-stack-v1` tracks main
+  content — push production changes to `main`, feature branches get
+  Vercel Previews. Branch deletion pending owner manual action.
+- Vercel project `recruit-mail`, function region sin1 (Singapore).
+  Production domain https://linktalent.work (DNS managed by Vercel;
+  registrar nameservers switched to Vercel). Domain must point at the
+  Production deployment, not a branch deployment, or invite links use
+  the old build/env.
+- Env vars (names in `.env.example` / PROJECT_OVERVIEW §8) are set for
+  Production and Preview. `NEXT_PUBLIC_APP_URL=https://linktalent.work`;
+  changing it requires a redeploy (build-time inlined).
+- Migrations 0001-0005 executed on the Supabase project.
+- Google OAuth redirect URIs include the production domain callback
+  (old Preview callback retained). Microsoft not configured (BLOCKED).
+- Only send test mail to owner-approved test mailboxes.
 
 ## Queue draining
 `/api/internal/process-queue` requires `Authorization: Bearer $CRON_SECRET`
 (Vercel Cron sends it automatically when `CRON_SECRET` is set).
 `vercel.json` includes a daily cron safety net (`0 3 * * *`), the maximum
-frequency on the Hobby plan. Campaign start also drains the queue for up to
-50 seconds via Next `after()`. Before large batches, upgrade to Vercel Pro
+frequency on the Hobby plan. Campaign start drains the queue synchronously (25s budget) and status
+GET self-heals by triggering a drain. Before large batches, upgrade to Vercel Pro
 per-minute cron (`* * * * *`) or an external scheduler calling the endpoint
 with the bearer secret. Rows in backoff (`next_attempt_at`) and expired
 leases (recovered as UNKNOWN) are handled by the claim function.
-On Hobby, use an external scheduler with the same header, or rely on `after()` batches for small campaigns.
+On Hobby, use an external scheduler with the same header, or rely on start/status-triggered drains for small campaigns.
 
 ## Production gate
 Owner approval required for: production domain switch, production DB migration, real-candidate sending, paid plan upgrades. Output the PRD §19.4 checklist before requesting approval.
@@ -33,9 +43,9 @@ disable, and restore accounts; all actions are audited.
 
 Owner must configure in the Supabase dashboard (Authentication -> URL
 Configuration) or invite links will fall back to the Site URL:
-- Site URL: the stable Preview URL now, the production domain later.
+- Site URL: https://linktalent.work (configured 2026-12-13).
 - Redirect URLs: add `<NEXT_PUBLIC_APP_URL>/auth/callback`
-  (Preview alias now; add the production domain callback when it exists).
+  (production domain callback configured; old Preview callback retained).
 - Disable public sign-ups (Authentication -> Providers -> Email) so only
   invited accounts can exist.
 - Supabase's built-in auth email sender is rate-limited and meant for
@@ -72,5 +82,8 @@ issues, or this repo):
 5. Re-send an invite to an owner-approved test mailbox and verify:
    sender shows Recruit Mail, Chinese template renders, link opens
    the invite-accept page, password setup activates the account.
-Status: documented only. Custom SMTP, template replacement, and real
-invite delivery/activation are NOT configured and NOT VERIFIED yet.
+Status: configured and VERIFIED 2026-12-13 (interim Gmail SMTP, sender
+name Josiah Calloway, formal Chinese template, QQ + Gmail activation).
+Replace with company email when found, then add SPF/DKIM/DMARC.
+Note 2026-12-14: resend-invite showed sent but was not received at
+163/Gmail — delivery/filtering under investigation (see RISKS.md).

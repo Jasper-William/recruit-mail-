@@ -1,5 +1,7 @@
 # Recruit Mail V1.1.0 Final Audit
 
+> 历史文档（审计/验收证据）。当前状态以 `docs/PROJECT_OVERVIEW.md` 为准（2026-12-14）。
+
 Date: 2026-12-13. Branch: `feature/full-stack-v1`. Scope: audit + docs +
 test re-run only; no new features, no UI redesign, no production changes,
 PR #2 not merged.

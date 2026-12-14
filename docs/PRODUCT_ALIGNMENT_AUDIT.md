@@ -1,5 +1,7 @@
 # Recruit Mail — Product Alignment Audit
 
+> 历史文档（审计/验收证据）。当前状态以 `docs/PROJECT_OVERVIEW.md` 为准（2026-12-14）。
+
 Audit date: 2026-12-12 (Asia/Shanghai)
 Instruction: V2.0 全面纠偏版. Product authority remains `docs/PRD.md` V1.1.
 

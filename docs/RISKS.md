@@ -1,22 +1,23 @@
 # Risks
 
-Last updated: 2026-12-13 (V1.1.0 finalization audit).
+Last updated: 2026-12-14. Current status summary: `docs/PROJECT_OVERVIEW.md`.
+Release status: READY WITH ACCEPTED RISKS (V1.1.0 live at
+https://linktalent.work, colleague trial phase).
 
 | Risk | Probability | Impact | Status | Mitigation | Owner action |
 |---|---|---|---|---|---|
-| Supabase test project provisioned; migration 0004 pending | Confirmed | AI rate limit memory fallback until 0004 runs | Open | Migrations 0001-0003 executed; code fallback | Owner runs 0004 SQL, re-test AI generation |
-| Design reference not in GitHub repo | Confirmed | Visual acceptance cannot reference repo copy | BLOCKED | Local owner-supplied copy kept; no substitute image | Approve a route to add the PNG to the repo |
-| Visual ACCEPTED pending | Confirmed | Release cannot claim visual acceptance | Open | 25 screenshots at 4 widths, regenerated 2026-12-13 | Owner records ACCEPTED or deviations |
-| DeepSeek verified for JD+resume only | Medium | Other modes/matrix unproven | Open | Real generation verified 2026-12-12 | Run remaining AI matrix on Preview |
-| Outlook OAuth blocked (no Microsoft tenant) | Confirmed | Outlook cannot be claimed verified | BLOCKED | Gmail verified; Outlook code + PKCE ready | Company tenant route, then real verification |
-| Google sensitive-scope verification | Medium | Gmail limited to test users | Open | Minimal `gmail.send` scope | Complete Google verification before external users |
-| Vercel Hobby cron is daily only | Confirmed | Backoff/stalled queue drains slowly without traffic | Open | `after()` drain (50s budget) + daily cron safety net in `vercel.json` | Pro cron (per-minute) or external scheduler with CRON_SECRET before large batches |
+| Resend-invite delivery failure (2026-12-14: 163 + Gmail show sent, not received) | Confirmed | Colleague onboarding blocked | Open, investigating | Code shows success only after provider accepts; check sender Sent folder/spam, plain-text test; do not repeatedly resend | Decide on admin copy-invite-link fallback; consider company-domain sender |
+| Invite link expiry too short | Confirmed | Invitees miss the window | Open | Resend available | Set Supabase Email OTP Expiration to 21600s (6h) |
+| Outlook OAuth blocked (no Microsoft tenant) | Confirmed | Outlook cannot be claimed verified | BLOCKED, accepted | Gmail verified; Outlook code + PKCE ready | Company tenant route, then real verification |
+| Google OAuth in Testing state | Confirmed | Only test-user Gmails can connect (max 100); auth expires ~7 days, reconnect needed | Accepted for trial | Add each colleague Gmail to test users before onboarding | Sensitive-scope verification before external sales |
+| Interim Gmail SMTP / personal Gmail sender for invites | Confirmed | Deliverability (QQ/163 filtering), sender not company domain | Accepted for V1.1.0 | Invite verified QQ+Gmail 2026-12-13 | Replace with company email; add SPF/DKIM/DMARC |
+| Google client secret exposed in screenshot, not rotated | Confirmed | Secret compromise risk | Accepted by owner | Noted; rotate before formal external sales | Rotate in Google Cloud, update Vercel env, redeploy |
+| SMTP mailbox connection not real-verified | Medium | SMTP path unproven | Open | Code: test-before-save, SSRF guard, encrypted credentials | Test with dedicated mailbox + app password |
+| Cross-user isolation not double-account verified | Medium | RLS/ownership unproven end-to-end | Open | Server checks + RLS policies + unit tests | Two-account real test |
+| XLSX import not verified with a real file | Medium | Parser edge cases unproven | Open | read-excel-file, unit tests, 2MB/10000-row caps | Test with a real candidate-list .xlsx |
+| Vercel Hobby cron daily only | Confirmed | Backoff/stalled queue drains slowly without traffic | Open | Sync drain on start + self-heal on status GET + daily cron | Pro per-minute cron or external scheduler before large batches |
 | Expired queue lease becomes UNKNOWN | By design | Ambiguous sends need manual review, never auto-resent | Open | Prevents duplicate sends; visible in history + bulk UI | Review UNKNOWN rows before any manual resend |
-| AI rate limit DB migration pending | Confirmed | Until migration 0004 runs, limiter is per-instance memory fallback | Open | Code falls back safely; DB claim is atomic once applied | Run supabase/migrations/0004_ai_rate_limit.sql in Supabase, then re-test AI generation |
-| XLSX import not yet verified with a real file | Medium | Parser edge cases (merged cells, odd headers) unproven | Open | read-excel-file, row-parsing unit tests, 2MB/10000-row caps | Test with a real candidate-list .xlsx on Preview |
-| Provider sending limits | High | Throttling/429 | Open | Per-recipient jobs, exponential backoff, longer rate-limit delay | Confirm limits with mailbox provider |
-| Repo name has trailing hyphen (`recruit-mail-`) | Confirmed | Cosmetic; Vercel project name is `recruit-mail` | Accepted by owner | Kept as-is by owner decision | Rename in GitHub Settings if desired (before more integrations) |
-| Preview region sin1 verified faster | Confirmed | — | Closed | Owner confirmed much faster 2026-12-13 | None |
-| Invite delivery verified; interim Gmail SMTP sender | Confirmed | Sender not yet company domain | Open | QQ+Gmail invite activation verified 2026-12-13 | Replace SMTP with company email when found; re-paste updated template |
-| Google client secret exposed in screenshot | Confirmed | Secret must be rotated | Open | Noted in PROGRESS.md | Rotate secret in Google Cloud, update Vercel env, redeploy |
-| Bulk queue real send stuck (P0) | Confirmed 2026-12-13 | Bulk sending not verified; campaigns may stall | Open | Fix b251bfb: sync drain + self-heal + restore, unit tested | Deploy to Preview, re-run 2-recipient bulk test |
+| Provider sending limits / filtering | High | Throttling, spam-folder placement | Open | Per-recipient jobs, backoff, small-batch guidance | Confirm limits; whitelist sender; domain auth |
+| Design reference/screenshots not in GitHub repo | Confirmed | Visual reference unavailable in repo | BLOCKED | Local owner-supplied copies; brand images served via base64 routes | Approve a binary-upload route |
+| Repo name trailing hyphen (`recruit-mail-`) | Confirmed | Cosmetic | Accepted by owner | Kept as-is | Rename only if desired |
+| Browser tab title still Recruit Mail | Confirmed | Brand inconsistency | Open | Top bar/login already Link-HR 邮件工作平台 | Owner nod to change metadata title |

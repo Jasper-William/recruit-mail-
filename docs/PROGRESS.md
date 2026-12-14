@@ -247,3 +247,12 @@ Nothing in this round is VERIFIED on Preview yet.
   READY WITH ACCEPTED RISKS. Remaining: DNS effective -> switch
   callbacks/template to domain -> update PR #2 -> owner approves
   merge/production (docs/V1_1_RELEASE_CHECKLIST.md).
+
+- 2026-12-14 docs sync: added docs/PROJECT_OVERVIEW.md as the single
+  entry point (product, current status, frontend/UI, backend APIs,
+  data/queue, security, env var names, dev/test/deploy, limits, next
+  steps); README rewritten as index; ARCHITECTURE/API_CONTRACT/
+  DATABASE_SCHEMA/SECURITY/DEPLOYMENT/TEST_PLAN/SCREENSHOT_ACCEPTANCE
+  stale status corrected; RISKS/HANDOFF rewritten to current state
+  (production live, READY WITH ACCEPTED RISKS, invite-delivery issue
+  open); historical audit docs bannered as evidence only.
