@@ -68,7 +68,7 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
                   <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/history">邮件历史</Link>
                   <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/email-accounts">邮箱管理</Link>
                   {isAdmin && (
-                    <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/admin/users">管理员管理</Link>
+                    <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/admin">管理后台</Link>
                   )}
                   <form action="/auth/signout" method="post">
                     <button role="menuitem" className="block w-full rounded-2xl px-4 py-2.5 text-left hover:bg-white/70" type="submit">退出登录</button>

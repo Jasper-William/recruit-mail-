@@ -256,3 +256,11 @@ Nothing in this round is VERIFIED on Preview yet.
   stale status corrected; RISKS/HANDOFF rewritten to current state
   (production live, READY WITH ACCEPTED RISKS, invite-delivery issue
   open); historical audit docs bannered as evidence only.
+- 2026-12-14 admin dashboard: owner approved restrained /admin home
+  (overview, mailbox connection status, invite status with resend +
+  copy-invite-link fallback, queue status + recent anomalies, AI usage,
+  system config status, shortcuts). Admin-only, real DB counts only,
+  copy-link audited/rate-limited and never logged. IMPLEMENTED + TESTED
+  locally (lint/typecheck pass, 92 unit tests, build pass, E2E 5/5 with
+  test double); not pushed/deployed, real-environment verification and
+  owner visual acceptance pending.

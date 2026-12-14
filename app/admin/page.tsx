@@ -1,0 +1,311 @@
+import Link from "next/link";
+import { PageShell } from "@/components/layout/PageShell";
+import { requirePageAdmin } from "@/lib/auth/session";
+import { supabaseAdmin } from "@/lib/db/supabase";
+import { env } from "@/lib/utils/env";
+import {
+  CONNECTION_STATUS_LABELS,
+  PROFILE_STATUS_LABELS,
+  mailboxRows,
+  queueCounts,
+  startOfTodayShanghai,
+  summarizeUsers,
+  type DashboardMailbox,
+  type DashboardProfile,
+} from "@/lib/admin/dashboard";
+import { errorHint, formatDateTime, messageStatusLabel } from "@/lib/email/labels";
+import { InviteActions } from "./InviteActions";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Admin dashboard home (owner-approved restrained scope, no complex BI /
+ * tracking). Admin-only via requirePageAdmin; every number is a real
+ * database count loaded server-side in parallel. ACCEPTED means the
+ * provider accepted the mail, not that it was delivered.
+ */
+export default async function AdminDashboardPage() {
+  await requirePageAdmin();
+  const admin = supabaseAdmin();
+  const todayStart = startOfTodayShanghai();
+
+  const countOf = (query: PromiseLike<{ count: number | null }>) =>
+    query.then((r) => r.count ?? 0);
+
+  const [
+    profilesResult,
+    mailboxesResult,
+    sentToday,
+    sentTotal,
+    failedTotal,
+    queued,
+    processing,
+    unknown,
+    queueFailed,
+    anomaliesResult,
+    aiToday,
+    aiTotal,
+  ] = await Promise.all([
+    admin
+      .from("profiles")
+      .select("id,email,role,status,created_at")
+      .order("created_at", { ascending: true }),
+    admin
+      .from("email_accounts")
+      .select("user_id,provider,email_address,connection_status,is_default,last_verified_at")
+      .order("created_at", { ascending: true }),
+    countOf(
+      admin.from("email_messages").select("id", { count: "exact", head: true })
+        .eq("status", "ACCEPTED").gte("sent_at", todayStart),
+    ),
+    countOf(
+      admin.from("email_messages").select("id", { count: "exact", head: true })
+        .eq("status", "ACCEPTED"),
+    ),
+    countOf(
+      admin.from("email_messages").select("id", { count: "exact", head: true })
+        .eq("status", "FAILED"),
+    ),
+    countOf(
+      admin.from("email_recipients").select("id", { count: "exact", head: true })
+        .eq("status", "QUEUED"),
+    ),
+    countOf(
+      admin.from("email_recipients").select("id", { count: "exact", head: true })
+        .eq("status", "PROCESSING"),
+    ),
+    countOf(
+      admin.from("email_recipients").select("id", { count: "exact", head: true })
+        .eq("status", "UNKNOWN"),
+    ),
+    countOf(
+      admin.from("email_recipients").select("id", { count: "exact", head: true })
+        .eq("status", "FAILED"),
+    ),
+    admin
+      .from("email_recipients")
+      .select("id,recipient_email,status,attempt_count,last_error_code,last_error_message,updated_at")
+      .in("status", ["FAILED", "UNKNOWN"])
+      .order("updated_at", { ascending: false })
+      .limit(5),
+    countOf(
+      admin.from("ai_generation_events").select("id", { count: "exact", head: true })
+        .gte("created_at", todayStart),
+    ),
+    countOf(
+      admin.from("ai_generation_events").select("id", { count: "exact", head: true }),
+    ),
+  ]);
+
+  const profiles = (profilesResult.data ?? []) as DashboardProfile[];
+  const mailboxes = (mailboxesResult.data ?? []) as DashboardMailbox[];
+  const overview = summarizeUsers(profiles);
+  const rows = mailboxRows(profiles, mailboxes);
+  const invited = profiles.filter((p) => p.status === "INVITED");
+  const queue = queueCounts({
+    QUEUED: queued,
+    PROCESSING: processing,
+    UNKNOWN: unknown,
+    FAILED: queueFailed,
+  });
+  const anomalies = anomaliesResult.data ?? [];
+
+  const stats: Array<{ label: string; value: number }> = [
+    { label: "总用户", value: overview.total },
+    { label: "待激活", value: overview.invited },
+    { label: "已禁用", value: overview.disabled },
+    { label: "今日发送", value: sentToday },
+    { label: "累计发送", value: sentTotal },
+    { label: "失败数", value: failedTotal },
+  ];
+
+  const systemStatus: Array<{ label: string; ok: boolean }> = [
+    { label: "Supabase", ok: env.isSupabaseConfigured() && env.isServiceRoleConfigured() },
+    { label: "DeepSeek", ok: Boolean(process.env.DEEPSEEK_API_KEY) },
+    { label: "Google / Gmail", ok: Boolean(process.env.GOOGLE_CLIENT_ID) },
+  ];
+
+  return (
+    <PageShell title="管理后台" description="用户、邮箱、邀请、队列与 AI 用量一览。仅管理员可见。">
+      <div className="space-y-6">
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link className="btn-primary" href="/admin/users">用户管理</Link>
+          <Link className="btn-ghost" href="/history">发送历史</Link>
+        </div>
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="概览">
+          <h2 className="text-[19px] font-semibold">概览</h2>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {stats.map((stat) => (
+              <div key={stat.label} className="glass-soft rounded-3xl px-5 py-4 text-center">
+                <div className="text-[28px] font-semibold leading-none">{stat.value}</div>
+                <div className="mt-2 text-[13px] text-[#6e6e73]">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-[13px] text-[#6e6e73]">
+            发送数按「服务商已接受」统计，不代表已送达对方邮箱。
+          </p>
+        </section>
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="邮箱连接状态">
+          <h2 className="text-[19px] font-semibold">邮箱连接状态</h2>
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-[14px]">
+              <thead>
+                <tr className="border-b border-[#d8dce6] text-[#6e6e73]">
+                  <th className="py-3 pr-4 font-medium">用户</th>
+                  <th className="py-3 pr-4 font-medium">账号状态</th>
+                  <th className="py-3 pr-4 font-medium">发件邮箱</th>
+                  <th className="py-3 font-medium">连接状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ user, accounts, defaultAccount }) => (
+                  <tr key={user.id} className="border-b border-white/70 align-top">
+                    <td className="py-3.5 pr-4">{user.email}</td>
+                    <td className="py-3.5 pr-4">{PROFILE_STATUS_LABELS[user.status] ?? user.status}</td>
+                    <td className="py-3.5 pr-4">
+                      {accounts.length === 0 ? (
+                        <span className="text-[#6e6e73]">未连接邮箱</span>
+                      ) : (
+                        accounts.map((account) => (
+                          <span key={`${account.provider}-${account.email_address}`} className="block">
+                            {account.email_address}
+                            <span className="text-[#6e6e73]">（{account.provider}）</span>
+                            {defaultAccount?.email_address === account.email_address && account.is_default && (
+                              <span className="ml-2 rounded-full bg-white/80 px-2 py-0.5 text-[12px] font-medium">默认发件箱</span>
+                            )}
+                          </span>
+                        ))
+                      )}
+                    </td>
+                    <td className="py-3.5">
+                      {accounts.length === 0 ? (
+                        <span className="text-[#6e6e73]">—</span>
+                      ) : (
+                        accounts.map((account) => (
+                          <span key={`${account.provider}-${account.email_address}-status`} className="block">
+                            {CONNECTION_STATUS_LABELS[account.connection_status] ?? account.connection_status}
+                          </span>
+                        ))
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {rows.length === 0 && <p className="py-10 text-center text-[#6e6e73]">暂无用户。</p>}
+          </div>
+        </section>
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="邀请状态">
+          <h2 className="text-[19px] font-semibold">邀请状态</h2>
+          {invited.length === 0 ? (
+            <p className="mt-5 text-[15px] text-[#6e6e73]">
+              没有待激活用户。需要邀请新同事时，去
+              <Link className="mx-1 font-medium text-[#1d1d1f] underline" href="/admin/users">用户管理</Link>
+              创建并邀请。
+            </p>
+          ) : (
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-[14px]">
+                <thead>
+                  <tr className="border-b border-[#d8dce6] text-[#6e6e73]">
+                    <th className="py-3 pr-4 font-medium">待激活用户</th>
+                    <th className="py-3 pr-4 font-medium">邀请时间</th>
+                    <th className="py-3 font-medium">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {invited.map((user) => (
+                    <tr key={user.id} className="border-b border-white/70 align-top">
+                      <td className="py-3.5 pr-4">{user.email}</td>
+                      <td className="py-3.5 pr-4 whitespace-nowrap">{formatDateTime(user.created_at)}</td>
+                      <td className="py-3.5">
+                        <InviteActions userId={user.id} email={user.email} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="mt-4 text-[13px] text-[#6e6e73]">
+            邀请邮件没收到时，可复制邀请链接通过微信等渠道发给同事；链接有有效期，请勿转发给他人。
+          </p>
+        </section>
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="队列状态">
+          <h2 className="text-[19px] font-semibold">队列状态</h2>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {(
+              [
+                ["已排队", queue.QUEUED],
+                ["发送中", queue.PROCESSING],
+                ["结果不确定", queue.UNKNOWN],
+                ["发送失败", queue.FAILED],
+              ] as Array<[string, number]>
+            ).map(([label, value]) => (
+              <div key={label} className="glass-soft rounded-3xl px-5 py-4 text-center">
+                <div className="text-[28px] font-semibold leading-none">{value}</div>
+                <div className="mt-2 text-[13px] text-[#6e6e73]">{label}</div>
+              </div>
+            ))}
+          </div>
+          <h3 className="mt-7 text-[16px] font-semibold">最近异常</h3>
+          {anomalies.length === 0 ? (
+            <p className="mt-3 text-[15px] text-[#6e6e73]">暂无失败或结果不确定的发送。</p>
+          ) : (
+            <ul className="mt-3 space-y-3 text-[14px]">
+              {anomalies.map((item) => (
+                <li key={item.id} className="glass-soft rounded-3xl px-5 py-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-medium">{item.recipient_email}</span>
+                    <span className="text-[#6e6e73]">{formatDateTime(item.updated_at)}</span>
+                  </div>
+                  <div className="mt-1.5 text-[#3a3a3f]">
+                    {messageStatusLabel(item.status)} · 已尝试 {item.attempt_count} 次
+                  </div>
+                  {(errorHint(item.last_error_code) || item.last_error_message) && (
+                    <div className="mt-1 text-[#6e6e73]">
+                      {errorHint(item.last_error_code) ?? item.last_error_message}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-[13px] text-[#6e6e73]">
+            「结果不确定」不会自动重发，请人工确认对方是否收到后再决定。
+          </p>
+        </section>
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="AI 用量与系统状态">
+          <h2 className="text-[19px] font-semibold">AI 用量</h2>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="glass-soft rounded-3xl px-5 py-4 text-center">
+              <div className="text-[28px] font-semibold leading-none">{aiToday}</div>
+              <div className="mt-2 text-[13px] text-[#6e6e73]">今日生成次数</div>
+            </div>
+            <div className="glass-soft rounded-3xl px-5 py-4 text-center">
+              <div className="text-[28px] font-semibold leading-none">{aiTotal}</div>
+              <div className="mt-2 text-[13px] text-[#6e6e73]">累计生成次数</div>
+            </div>
+          </div>
+          <h3 className="mt-7 text-[16px] font-semibold">系统状态</h3>
+          <ul className="mt-3 space-y-2 text-[15px]">
+            {systemStatus.map((item) => (
+              <li key={item.label} className="flex items-center justify-between">
+                <span>{item.label}</span>
+                <span className={item.ok ? "font-medium text-[#3f6d4e]" : "font-medium text-[#b3261e]"}>
+                  {item.ok ? "已配置" : "未配置"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </PageShell>
+  );
+}
