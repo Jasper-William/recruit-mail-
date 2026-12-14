@@ -336,3 +336,34 @@ test("username login resolves same-name candidates server-side", async ({ page }
   await page.goto("/admin/users");
   await expect(page.getByText(/用户名可以重复/)).toBeVisible();
 });
+
+test("admin batch-creates consultant accounts with per-person results", async ({ page }) => {
+  await page.route("**/api/admin/accounts/batch", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body.accounts).toHaveLength(13);
+    expect(body.accounts[0]).toEqual({ name: "Amy", role: "USER" });
+    expect(body.accounts[12]).toEqual({ name: "Tracy", role: "USER" });
+    await route.fulfill({
+      status: 201, contentType: "application/json",
+      body: JSON.stringify({ success: true, data: {
+        results: [
+          { name: "Amy", username: "amy", status: "created" },
+          { name: "Jack", username: "jack", status: "skipped", reason: "账号已存在，已跳过" },
+          { name: "Tracy", username: "tracy", status: "failed", reason: "创建失败，请重试" },
+        ],
+        summary: { created: 1, skipped: 1, failed: 1 },
+      } }),
+    });
+  });
+  await loginAsAdmin(page);
+  await page.goto("/admin/users");
+  await expect(page.getByRole("heading", { name: "批量创建顾问账号" })).toBeVisible();
+  await expect(page.getByText(/AmyLinkHR/)).toBeVisible();
+  await expect(page.getByLabel("勾选 Amy")).toBeChecked();
+  await expect(page.getByLabel("勾选 Tracy")).toBeChecked();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: /一键批量创建/ }).click();
+  await expect(page.getByText(/批量建号完成：成功 1，跳过 1，失败 1/)).toBeVisible();
+  await expect(page.getByText(/Amy（amy） 创建成功/)).toBeVisible();
+  await expect(page.getByText(/Jack（jack） 账号已存在/)).toBeVisible();
+});

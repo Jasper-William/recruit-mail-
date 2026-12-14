@@ -36,9 +36,9 @@ describe("duplicate usernames allowed (owner decision 2026-12-14)", () => {
     expect(src).not.toContain("USERNAME_TAKEN");
     expect(src).not.toContain("全平台唯一");
     expect(src).not.toContain('.eq("username", username)');
-    expect(src).toContain("uniqueUsernameAuthEmail(username)");
+    expect(read("lib/v2/create-account.ts")).toContain("uniqueUsernameAuthEmail(params.username)");
     // Pre-0011 databases still block duplicates at the index; say so.
-    expect(src).toContain("迁移 0011");
+    expect(read("lib/v2/create-account.ts")).toContain("迁移 0011");
   });
 
   it("login resolves same-name candidates server-side by password", () => {

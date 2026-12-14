@@ -9,6 +9,9 @@ interface AdminUser {
   role: string; status: string; created_at: string;
 }
 interface CreatedAccount { id: string; username: string; displayName: string; initialPassword: string }
+interface BatchRow { name: string; role: "USER" | "ADMIN"; selected: boolean }
+interface BatchResult { name: string; username: string; status: "created" | "skipped" | "failed"; reason?: string }
+const PRESET_CONSULTANTS = ["Amy", "Jack", "Susan", "Ella", "Lily", "Walter", "Roya", "Jane", "Ivy", "Robin", "Ethan", "May", "Tracy"];
 
 export function AdminUsersClient() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -22,6 +25,12 @@ export function AdminUsersClient() {
   const [creatingAccount, setCreatingAccount] = useState(false);
   const [created, setCreated] = useState<CreatedAccount | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Batch username accounts from preset consultant roster
+  const [batchRows, setBatchRows] = useState<BatchRow[]>(
+    PRESET_CONSULTANTS.map((name) => ({ name, role: "USER" as const, selected: true })));
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [batchResults, setBatchResults] = useState<BatchResult[] | null>(null);
 
   // Legacy email invite (secondary path)
   const [email, setEmail] = useState("");
@@ -69,6 +78,22 @@ export function AdminUsersClient() {
     setCreated(null);
     setCopied(false);
     setNotice("账号已创建。对方用用户名和初始密码登录，首次登录会强制改密。");
+  }
+
+  async function createBatch() {
+    const selected = batchRows.filter((r) => r.selected && r.name.trim());
+    if (selected.length === 0) { setError("请至少勾选一位顾问"); return; }
+    if (!window.confirm(`确定批量创建 ${selected.length} 个账号吗？用户名为英文名小写，初始密码为英文名+LinkHR（如 AmyLinkHR）。`)) return;
+    setError(""); setNotice(""); setBatchBusy(true); setBatchResults(null);
+    try {
+      const data = await apiFetch<{ results: BatchResult[]; summary: { created: number; skipped: number; failed: number } }>(
+        "/api/admin/accounts/batch",
+        { method: "POST", body: JSON.stringify({ accounts: selected.map((r) => ({ name: r.name.trim(), role: r.role })) }) });
+      setBatchResults(data.results);
+      setNotice(`批量建号完成：成功 ${data.summary.created}，跳过 ${data.summary.skipped}，失败 ${data.summary.failed}。`);
+      load();
+    } catch (e) { setError(e instanceof Error ? e.message : "批量建号失败"); }
+    finally { setBatchBusy(false); }
   }
 
   async function createUser() {
@@ -137,6 +162,48 @@ export function AdminUsersClient() {
               <button className="btn-ghost" type="button" onClick={closeCreated}>我已保存，关闭</button>
             </div>
           </div>
+        )}
+      </div>
+
+
+      <div className="glass rounded-[36px] px-7 py-9 sm:px-10">
+        <h2 className="text-[19px] font-semibold">批量创建顾问账号</h2>
+        <p className="mt-2 text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">
+          预置顾问名单，可勾选、改名、改角色。用户名为英文名小写（如 amy），初始密码为英文名首字母大写+LinkHR（如 AmyLinkHR）。
+          已存在的账号会自动跳过，可重复执行。
+        </p>
+        <p className="mt-2 text-[14px] text-amber-700 dark:text-amber-300">
+          提醒：初始密码可预测，请私下逐个发给本人，并建议对方登录后在个人设置里改成自己的密码。
+        </p>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
+          {batchRows.map((row, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input type="checkbox" checked={row.selected} aria-label={`勾选 ${row.name}`}
+                onChange={(e) => setBatchRows(batchRows.map((r, j) => j === i ? { ...r, selected: e.target.checked } : r))} />
+              <input className="field" value={row.name} aria-label="顾问英文名"
+                onChange={(e) => setBatchRows(batchRows.map((r, j) => j === i ? { ...r, name: e.target.value } : r))} />
+              <select className="field !w-[120px]" value={row.role} aria-label={`${row.name} 角色`}
+                onChange={(e) => setBatchRows(batchRows.map((r, j) => j === i ? { ...r, role: e.target.value as "USER" | "ADMIN" } : r))}>
+                <option value="USER">普通用户</option><option value="ADMIN">管理员</option>
+              </select>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button className="btn-primary" type="button" disabled={batchBusy} onClick={createBatch}>
+            {batchBusy ? "批量创建中…" : `一键批量创建（已选 ${batchRows.filter((r) => r.selected).length} 人）`}
+          </button>
+          <button className="btn-ghost" type="button" onClick={() => setBatchRows([...batchRows, { name: "", role: "USER", selected: true }])}>添加一行</button>
+        </div>
+        {batchResults && (
+          <ul className="mt-5 space-y-1.5 text-[14px]" aria-label="批量建号结果">
+            {batchResults.map((r, i) => (
+              <li key={i}>
+                {r.status === "created" ? "✅" : r.status === "skipped" ? "⏭️" : "❌"} {r.name}（{r.username}）
+                {r.status === "created" ? " 创建成功" : ` ${r.reason ?? ""}`}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 

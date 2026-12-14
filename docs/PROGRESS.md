@@ -333,3 +333,9 @@ Nothing in this round is VERIFIED on Preview yet.
 - 方案：新账号合成 auth 邮箱带随机后缀（username.<16hex>@域名）保证 Supabase Auth 身份唯一；新增服务端登录 POST /api/auth/login，用户名登录时查同名候选（上限 20、限流 30 次/15 分钟/IP+标识）逐个验密，匹配账号建会话；同密码多账号时优先 ACTIVE、再最早创建，确定性选择。邮箱标识仍直登，老合成邮箱账号兼容。
 - 迁移 0011_duplicate_usernames.sql：drop profiles_username_unique，建非唯一查询索引；未执行前同名建号仍被旧索引拦截，API 明确提示先执行 0011。
 - 测试：lint/typecheck PASS，单元 27 文件/197 PASS（新增 duplicate-usernames 6），build PASS（含 /api/auth/login），E2E auth-and-pages 13/13（独立端口、Supabase 测试替身；截图 spec 首轮通过）。真实 Supabase 同名建号/登录待迁移 0011 + 部署后验证。
+
+## 2026-12-14 管理员批量建顾问账号（IMPLEMENTED + TESTED，未推送）
+- /admin/users 新增「批量创建顾问账号」：预置 13 人名单（Amy/Jack/Susan/Ella/Lily/Walter/Roya/Jane/Ivy/Robin/Ethan/May/Tracy）可勾选/改名/改角色/加行，一键批量创建，逐个结果（成功/已存在跳过/失败原因），可重复执行。
+- 规则（负责人指定）：用户名=英文名小写，初始密码=英文名首字母大写其余小写+LinkHR（如 AmyLinkHR），服务端派生、不接受客户端密码；批量账号 must_change_password=false 不强制改密（负责人决定），UI 提醒密码可预测、建议私下发放并自行改密。单建账号仍随机密码+强制改密。
+- 服务端 POST /api/admin/accounts/batch：管理员守卫、限流 5 次/小时/管理员、单次 ≤50、名单内重复与非法名跳过不中断、同组织已有用户名跳过、逐个审计 V2_ACCOUNT_CREATED(batch) + 汇总 V2_ACCOUNTS_BATCH_CREATED，审计不含密码。建号逻辑抽 lib/v2/create-account.ts 与单建共用。
+- 测试：lint/typecheck PASS，单元 29 文件/214 PASS（新增 batch-accounts 5），build PASS，E2E 22/22（新增批量建号结果展示，API 拦截+测试替身）。真实 Supabase 批量建号待上线后验证。

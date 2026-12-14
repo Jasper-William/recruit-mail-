@@ -48,10 +48,10 @@ describe("audit fix: fail-closed and no false success", () => {
   });
   it("admin account creation rolls back when org join fails; no username duplicate check", () => {
     const src = read("app/api/admin/accounts/route.ts");
-    expect(src).toContain("memberError");
+    expect(read("lib/v2/create-account.ts")).toContain("memberError");
     expect(src).not.toContain("USERNAME_TAKEN");
     expect(src).not.toContain('.ilike("username"');
-    expect(src).toContain("uniqueUsernameAuthEmail(username)");
+    expect(read("lib/v2/create-account.ts")).toContain("uniqueUsernameAuthEmail(params.username)");
   });
   it("expired CLEAN CV is not reused as downloadable copy", () => {
     expect(read("app/api/talent/results/[id]/save-cv/route.ts"))
