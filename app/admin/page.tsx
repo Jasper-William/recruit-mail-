@@ -16,7 +16,17 @@ import {
 import { errorHint, formatDateTime, messageStatusLabel } from "@/lib/email/labels";
 import { InviteActions } from "./InviteActions";
 import { AdminNav } from "./AdminNav";
-import { dailyTrend, failureDistribution, trendWindowStart } from "@/lib/admin/analytics";
+import {
+  auditActionLabel,
+  dailyTrend,
+  failureDistribution,
+  trendWindowStart,
+} from "@/lib/admin/analytics";
+import {
+  ACTIVITY_ACTIONS,
+  anomalyAlerts,
+  mailboxHealth,
+} from "@/lib/admin/operations";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +67,9 @@ export default async function AdminDashboardPage({
     trendSentResult,
     trendAiResult,
     failureCodesResult,
+    failedToday,
+    failedYesterday,
+    activityResult,
   ] = await Promise.all([
     admin
       .from("profiles")
@@ -64,7 +77,7 @@ export default async function AdminDashboardPage({
       .order("created_at", { ascending: true }),
     admin
       .from("email_accounts")
-      .select("user_id,provider,email_address,connection_status,is_default,last_verified_at")
+      .select("user_id,provider,email_address,connection_status,is_default,last_verified_at,created_at")
       .order("created_at", { ascending: true }),
     countOf(
       admin.from("email_messages").select("id", { count: "exact", head: true })
@@ -113,6 +126,21 @@ export default async function AdminDashboardPage({
       .gte("created_at", trendStart).limit(10000),
     admin.from("email_messages").select("error_code")
       .in("status", ["FAILED", "UNKNOWN"]).limit(5000),
+    countOf(
+      admin.from("email_messages").select("id", { count: "exact", head: true })
+        .eq("status", "FAILED").gte("created_at", todayStart),
+    ),
+    countOf(
+      admin.from("email_messages").select("id", { count: "exact", head: true })
+        .eq("status", "FAILED")
+        .gte("created_at", new Date(new Date(todayStart).getTime() - 24 * 60 * 60 * 1000).toISOString())
+        .lt("created_at", todayStart),
+    ),
+    admin.from("audit_logs")
+      .select("id,actor_user_id,action,target_id,created_at")
+      .in("action", [...ACTIVITY_ACTIONS])
+      .order("created_at", { ascending: false })
+      .limit(10),
   ]);
 
   const profiles = (profilesResult.data ?? []) as DashboardProfile[];
@@ -136,6 +164,18 @@ export default async function AdminDashboardPage({
   const failures = failureDistribution(
     (failureCodesResult.data ?? []).map((r) => r.error_code),
   );
+  const health = mailboxHealth(
+    profiles,
+    mailboxes.map((m) => ({ ...m, created_at: m.created_at ?? "" })),
+  );
+  const alerts = anomalyAlerts({
+    failedToday,
+    failedYesterday,
+    unknownCount: unknown,
+    reauthCount: mailboxes.filter((m) => m.connection_status !== "CONNECTED").length,
+  });
+  const emailById = new Map(profiles.map((p) => [p.id, p.email]));
+  const activity = activityResult.data ?? [];
 
   const stats: Array<{ label: string; value: number }> = [
     { label: "总用户", value: overview.total },
@@ -349,6 +389,69 @@ export default async function AdminDashboardPage({
           <p className="mt-4 text-[13px] text-[#6e6e73]">
             「结果不确定」不会自动重发，请人工确认对方是否收到后再决定。
           </p>
+        </section>
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="异常提醒与最近活动">
+          <h2 className="text-[19px] font-semibold">异常提醒</h2>
+          {alerts.length === 0 ? (
+            <p className="mt-3 text-[15px] text-[#6e6e73]">暂无异常，一切正常。</p>
+          ) : (
+            <ul className="mt-4 space-y-3 text-[14px]">
+              {alerts.map((alert) => (
+                <li key={alert.text} className="glass-soft rounded-3xl px-5 py-4">
+                  <span className={alert.level === "warn" ? "font-medium text-[#b3261e]" : "font-medium text-[#3a3a3f]"}>
+                    {alert.level === "warn" ? "需处理" : "提示"}
+                  </span>
+                  <span className="ml-2">{alert.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3 className="mt-7 text-[16px] font-semibold">邮箱健康巡检</h3>
+          {health.length === 0 ? (
+            <p className="mt-3 text-[15px] text-[#6e6e73]">所有已激活用户的发件邮箱均正常。</p>
+          ) : (
+            <ul className="mt-3 space-y-3 text-[14px]">
+              {health.map((item, index) => (
+                <li key={`${item.userEmail}-${item.mailboxEmail ?? "none"}-${index}`} className="glass-soft rounded-3xl px-5 py-4">
+                  <span className="font-medium">{item.userEmail}</span>
+                  {item.mailboxEmail && (
+                    <span className="text-[#6e6e73]"> · {item.mailboxEmail}（{item.provider}）</span>
+                  )}
+                  <span className="mt-1 block text-[#3a3a3f]">{item.note}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-[13px] text-[#6e6e73]">
+            过期提醒按邮箱连接时间推断（Google 测试状态授权约 7 天），不是服务商返回的准确到期时间。
+          </p>
+          <h3 className="mt-7 text-[16px] font-semibold">最近账号活动</h3>
+          <p className="mt-2 text-[13px] text-[#6e6e73]">
+            系统没有独立登录记录表，这里展示审计日志中的激活、邀请与邮箱连接等真实事件，不编造登录记录。
+          </p>
+          {activity.length === 0 ? (
+            <p className="mt-3 text-[15px] text-[#6e6e73]">暂无账号活动记录。</p>
+          ) : (
+            <ul className="mt-3 space-y-2 text-[14px]">
+              {activity.map((log) => (
+                <li key={log.id} className="flex flex-wrap justify-between gap-2 border-b border-white/70 py-2">
+                  <span>
+                    {auditActionLabel(log.action)}
+                    <span className="text-[#6e6e73]">
+                      {" · "}
+                      {log.target_id && emailById.get(log.target_id)
+                        ? emailById.get(log.target_id)
+                        : log.actor_user_id
+                          ? emailById.get(log.actor_user_id) ?? "系统"
+                          : "系统"}
+                    </span>
+                  </span>
+                  <span className="text-[#6e6e73]">{formatDateTime(log.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="AI 用量与系统状态">

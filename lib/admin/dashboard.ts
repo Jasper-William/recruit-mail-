@@ -20,6 +20,7 @@ export interface DashboardMailbox {
   connection_status: string;
   is_default: boolean;
   last_verified_at: string | null;
+  created_at?: string;
 }
 
 export interface UserOverview {

@@ -173,6 +173,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   ANNOUNCEMENT_ENABLED: "启用公告",
   ANNOUNCEMENT_DISABLED: "停用公告",
   ANNOUNCEMENT_DELETED: "删除公告",
+  ADMIN_CAMPAIGN_CANCELLED: "管理员取消批量任务",
+  ADMIN_CAMPAIGN_RETRIED: "管理员重试失败邮件",
+  ADMIN_DATA_EXPORTED: "导出数据备份",
 };
 
 export function auditActionLabel(action: string): string {

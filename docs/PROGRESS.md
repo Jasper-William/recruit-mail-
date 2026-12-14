@@ -280,3 +280,10 @@ Nothing in this round is VERIFIED on Preview yet.
 - Outlook 未配置时点击「连接 Outlook」只显示「功能正在开发中...」不跳转；服务端 microsoft oauth start 未配置时重定向回邮箱页显示同一提示，不再返回乱码报错。
 - 测试：lint/typecheck PASS，单元 17 文件/107 测试全过，build PASS，E2E 7/7（Supabase 测试替身）。
 - 待办：负责人 Supabase 执行迁移 0006 后限额保存与公告才完全生效；真实数据验证与视觉 ACCEPTED 待上线后。
+
+## 2026-12-14 管理后台第三批（IMPLEMENTED + TESTED，未上线）
+- 队列任务管理 /admin/queue：批次列表（用户/主题/总数/各状态计数/创建时间）、展开收件人详情（前 200）、取消未发送（仅 PENDING/QUEUED）、重试失败（仅 FAILED，UNKNOWN 不自动重发），管理员操作审计。
+- 邮箱健康巡检（概览区块）：授权失效/异常、Gmail 连接满 5 天起的过期推断提醒（注明按连接时间推断、Google 测试状态约 7 天）、已激活未连接用户提醒；SMTP 不按年龄误报。
+- 数据导出 /admin/exports：用户列表/发送历史/审计日志 CSV（Excel 可打开、公式注入防护、上限 5000 行），管理员专属、导出审计，不含正文/凭证。
+- 异常提醒与最近账号活动（概览区块）：UNKNOWN、失败激增（今日 vs 昨日）、授权失效提醒卡片；无独立登录记录表，如实说明并展示审计中的激活/邀请/邮箱连接事件，不编造登录记录。
+- 测试：lint/typecheck PASS，单元 18 文件/114 测试全过，build PASS，E2E 8/8（Supabase 测试替身）。真实数据验证与视觉 ACCEPTED 待上线后。
