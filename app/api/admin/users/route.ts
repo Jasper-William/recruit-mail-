@@ -12,7 +12,13 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     await requireAdmin();
-    const { data, error } = await supabaseAdmin()
+    const admin = supabaseAdmin();
+    const withUsername = await admin
+      .from("profiles").select("id,email,username,role,status,display_name,created_at")
+      .order("created_at");
+    if (!withUsername.error) return ok(withUsername.data ?? []);
+    // Migration 0007 not executed yet: fall back so the list still loads.
+    const { data, error } = await admin
       .from("profiles").select("id,email,role,status,display_name,created_at")
       .order("created_at");
     if (error) throw error;

@@ -162,3 +162,32 @@ test("phase5 mobile nav visible and user menu closes with Escape", async ({ page
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menuitem", { name: "个人设置" })).toHaveCount(0);
 });
+
+test("admin creates username account and sees initial password once", async ({ page }) => {
+  await page.route("**/api/admin/accounts", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body).toEqual({ username: "calloway", displayName: "Calloway", role: "ADMIN" });
+    await route.fulfill({
+      status: 201, contentType: "application/json",
+      body: JSON.stringify({ success: true, data: { id: "22222222-2222-4222-8222-222222222222", username: "calloway", displayName: "Calloway", initialPassword: "Test-Initial-Pw-123" } }),
+    });
+  });
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("admin@example.com");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
+  await page.goto("/admin/users");
+  await expect(page.getByRole("heading", { name: "创建用户名账号" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "邮箱邀请（旧方式）" })).toBeVisible();
+  await page.getByLabel("用户名", { exact: true }).fill("Calloway");
+  await page.getByLabel("显示名").fill("Calloway");
+  await page.getByLabel("账号角色").selectOption("ADMIN");
+  await page.getByRole("button", { name: "创建账号" }).click();
+  await expect(page.getByLabel("初始密码")).toHaveValue("Test-Initial-Pw-123");
+  await expect(page.getByText(/只显示这一次/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "复制初始密码" })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "我已保存，关闭" }).click();
+  await expect(page.getByLabel("初始密码")).toHaveCount(0);
+});

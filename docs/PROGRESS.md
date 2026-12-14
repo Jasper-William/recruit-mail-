@@ -318,3 +318,7 @@ Nothing in this round is VERIFIED on Preview yet.
 - Phase 7 安全：RLS/Storage/SSRF/上传/队列/过期删除审查与矩阵测试。
 - 证据：lint/typecheck PASS，单元 25 文件/186 PASS，build PASS（75 路由），
   E2E 12/12（测试替身）。详见 docs/V2_0_1_PHASE567.md（含 Phase 8 前置清单）。
+
+## 2026-12-14 后台用户名建号 UI（紧急修复）
+- /admin/users 新增「创建用户名账号」主表单（用户名/显示名/角色），接 /api/admin/accounts；初始密码一次性展示、可复制、关闭前确认且关闭后清空不再显示；邮箱邀请保留为「旧方式」次要区块。用户列表优先显示 username（GET 含 username，迁移 0007 未执行时回退旧查询）。
+- 测试：lint/typecheck PASS，单元 26 文件/191 PASS（新增 5），build PASS，E2E 13/13（新增建号全流程，API 路由拦截+Supabase 测试替身）；1440 截图目视确认。状态 IMPLEMENTED + TESTED，单独 commit 未推送；真实 Supabase 建号待上线后验证。
