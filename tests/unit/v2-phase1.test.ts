@@ -6,7 +6,7 @@ import { buildSearchQuery, searchTalent, SearchNotConfiguredError } from "@/lib/
 import { scanFile } from "@/lib/v2/clamav";
 
 describe("v2 username accounts", () => {
-  it("validates global usernames and maps login identifiers", () => {
+  it("validates usernames and maps legacy login identifiers", () => {
     expect(isValidUsername("Taylor.Wang")).toBe(true);
     expect(isValidUsername("1bad")).toBe(false);
     expect(isValidUsername("ab")).toBe(false);
@@ -59,6 +59,9 @@ describe("v2 migration + guards structure", () => {
     expect(migration).toContain("create table if not exists public.organizations");
     expect(migration).toContain("candidates_select_own_org");
     expect(migration).toContain("profiles_username_unique");
+    // Superseded 2026-12-14: 0011 drops global username uniqueness.
+    expect(readFileSync("supabase/migrations/0011_duplicate_usernames.sql", "utf8"))
+      .toContain("drop index if exists public.profiles_username_unique");
     expect(migration).not.toMatch(/drop table|delete from public\.profiles/i);
   });
   it("forced password change is enforced in page and API guards", () => {

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@supabase/ssr";
 import { Notice } from "@/components/layout/Notice";
 
 export function LoginForm({ disabledNotice = false }: { disabledNotice?: boolean }) {
@@ -18,10 +17,23 @@ export function LoginForm({ disabledNotice = false }: { disabledNotice?: boolean
     setError("");
     if (!configured) { setError("登录服务尚未配置，请联系管理员完成 Supabase 配置。"); return; }
     setLoading(true);
-    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier.includes("@") ? identifier.trim().toLowerCase() : `${identifier.trim().toLowerCase()}@users.link-hr.local`, password });
+    // Server-side login: usernames may repeat, so the server resolves
+    // same-name accounts and distinguishes them by password, then sets
+    // the session cookies.
+    let okLogin = false;
+    let message = "用户名/邮箱或密码不正确，或账号已被停用。";
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+      const body = await res.json().catch(() => null);
+      okLogin = res.ok && body?.success === true;
+      if (!okLogin && body?.error?.message) message = body.error.message;
+    } catch { /* network failure: generic message below */ }
     setLoading(false);
-    if (signInError) { setError("用户名/邮箱或密码不正确，或账号已被停用。"); return; }
+    if (!okLogin) { setError(message); return; }
     router.push("/");
     router.refresh();
   }

@@ -109,7 +109,7 @@ export function AdminUsersClient() {
       <div className="glass rounded-[36px] px-7 py-9 sm:px-10">
         <h2 className="text-[19px] font-semibold">创建用户名账号</h2>
         <p className="mt-2 text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">
-          V2 账号方式：用户名全平台唯一，系统随机生成初始密码，对方首次登录强制改密。
+          V2 账号方式：用户名可以重复，同名账号靠各自的密码区分登录；系统随机生成初始密码，对方首次登录强制改密。
         </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_160px_auto]">
           <input className="field" placeholder="用户名，如 calloway" aria-label="用户名" autoComplete="off"

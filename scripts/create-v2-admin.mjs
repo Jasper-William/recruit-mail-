@@ -31,7 +31,8 @@ const { data: org } = await admin.from("organizations").select("id").eq("slug", 
 if (!org) { console.error("Link organization missing; apply migration 0007 first."); process.exit(1); }
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
 const password = Array.from(randomBytes(16), (b) => alphabet[b % alphabet.length]).join("");
-const email = `${username}@${process.env.V2_USERNAME_DOMAIN || "users.link-hr.local"}`;
+// Usernames may repeat: synthetic auth email carries a random suffix.
+const email = `${username}.${randomBytes(8).toString("hex")}@${process.env.V2_USERNAME_DOMAIN || "users.link-hr.local"}`;
 const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
 if (error || !data.user) { console.error("Create failed:", error?.message); process.exit(1); }
 const { error: profileError } = await admin.from("profiles").insert({

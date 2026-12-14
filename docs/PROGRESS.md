@@ -327,3 +327,9 @@ Nothing in this round is VERIFIED on Preview yet.
 - 候选人详情「用 AI 起草」带 candidateEmail/candidateName searchParams 到 /ai-send 预填（可编辑、不自动生成/发送）；/auth/change-password 页面守卫（未登录→登录、停用→登录停用提示、INVITED→激活页、非 must_change→/settings#change-password）+ API 校验 must_change_password 否则 403（非 ACTIVE 亦 403）；登录 ?disabled=1 显示停用提示。
 - 候选人添加表单补 phone/location/summary，详情可编辑 summary/当前职位/当前公司（PATCH 空值归一为 null）；历史页补开始/结束日期筛选（本地整天范围转 dateFrom/dateTo，含清除与范围校验）；AI 页邮箱加载失败明确报错+重试、不再误报「暂无可用邮箱」（含加载中状态）；设置页发件邮箱加「去管理」链接，失效邮箱行加「重新连接」（Gmail 授权流；Outlook 行与入口仍显示「功能正在开发中...」，负责人要求保留）。
 - 测试：lint/typecheck PASS，单元 27 文件/203 PASS（新增 frontend-gaps 12），build PASS，E2E 20/20（新增 7：停用提示、改密重定向、详情编辑+AI 预填、添加表单字段、历史日期参数、AI 邮箱加载失败、失效邮箱重连；截图用例因并行负载超时放宽至 240s，截图文件未纳入提交）。状态 IMPLEMENTED + TESTED，单独 commit 未推送未上线；真实 Supabase/邮箱验证待上线后。
+
+## 2026-12-14 删除用户名全平台查重（IMPLEMENTED + TESTED，未推送未上线）
+- 负责人要求删除「用户名全平台唯一查重」：建号不再因同名被拒，后台文案改「用户名可以重复，同名账号靠各自的密码区分登录」。
+- 方案：新账号合成 auth 邮箱带随机后缀（username.<16hex>@域名）保证 Supabase Auth 身份唯一；新增服务端登录 POST /api/auth/login，用户名登录时查同名候选（上限 20、限流 30 次/15 分钟/IP+标识）逐个验密，匹配账号建会话；同密码多账号时优先 ACTIVE、再最早创建，确定性选择。邮箱标识仍直登，老合成邮箱账号兼容。
+- 迁移 0011_duplicate_usernames.sql：drop profiles_username_unique，建非唯一查询索引；未执行前同名建号仍被旧索引拦截，API 明确提示先执行 0011。
+- 测试：lint/typecheck PASS，单元 27 文件/197 PASS（新增 duplicate-usernames 6），build PASS（含 /api/auth/login），E2E auth-and-pages 13/13（独立端口、Supabase 测试替身；截图 spec 首轮通过）。真实 Supabase 同名建号/登录待迁移 0011 + 部署后验证。

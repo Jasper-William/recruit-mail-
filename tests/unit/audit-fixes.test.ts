@@ -46,11 +46,12 @@ describe("audit fix: fail-closed and no false success", () => {
   it("credential save failure is surfaced, not CONNECTED-without-credential", () => {
     expect(read("lib/email/oauth-flow.ts")).toContain("保存邮箱凭证失败");
   });
-  it("admin account creation rolls back when org join fails; no broken username pre-check", () => {
+  it("admin account creation rolls back when org join fails; no username duplicate check", () => {
     const src = read("app/api/admin/accounts/route.ts");
     expect(src).toContain("memberError");
-    expect(src).not.toContain('USERNAME_TAKEN');
+    expect(src).not.toContain("USERNAME_TAKEN");
     expect(src).not.toContain('.ilike("username"');
+    expect(src).toContain("uniqueUsernameAuthEmail(username)");
   });
   it("expired CLEAN CV is not reused as downloadable copy", () => {
     expect(read("app/api/talent/results/[id]/save-cv/route.ts"))

@@ -323,3 +323,16 @@ test("expired mailbox row reconnects through Gmail", async ({ page }) => {
   await page.getByRole("button", { name: "重新连接" }).click();
   await expect(page).toHaveURL(/\/api\/email-accounts\/oauth\/google/);
 });
+
+test("username login resolves same-name candidates server-side", async ({ page }) => {
+  // Mock Supabase returns one candidate profile for the username query;
+  // the server verifies the password against that account and sets the
+  // session cookie. Duplicate usernames use the same path per candidate.
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("calloway");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
+  await page.goto("/admin/users");
+  await expect(page.getByText(/用户名可以重复/)).toBeVisible();
+});
