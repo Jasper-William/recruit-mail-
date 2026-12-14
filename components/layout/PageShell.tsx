@@ -25,8 +25,10 @@ export async function PageShell({
       <TopBar
         emailStatus={email.status}
         emailLabel={email.label}
-        userEmail={user.email}
-        userInitial={(user.email[0] || "M").toUpperCase()}
+        userEmail={user.username || user.email}
+        userName={user.display_name || undefined}
+        userAvatar={user.avatar_url}
+        userInitial={((user.display_name || user.username || user.email)[0] || "M").toUpperCase()}
         isAdmin={user.role === "ADMIN"}
         isLoggedIn
       />

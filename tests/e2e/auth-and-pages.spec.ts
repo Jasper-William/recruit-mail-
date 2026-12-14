@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("SEC-01 unauthenticated business pages redirect to login", async ({ page }) => {
-  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit", "/admin/settings", "/admin/suppression", "/admin/announcements", "/admin/invites", "/admin/queue", "/admin/exports", "/candidates", "/talent", "/mail"]) {
+  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit", "/admin/settings", "/admin/suppression", "/admin/announcements", "/admin/invites", "/admin/queue", "/admin/exports", "/candidates", "/talent", "/mail", "/settings"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }
@@ -114,4 +114,19 @@ test("v2 candidates and talent pages render", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "邮件触达" })).toBeVisible();
   await expect(page.getByRole("link", { name: "AI 生成邮件（点对点）" })).toBeVisible();
   await expect(page.getByText("手动发送")).toBeVisible();
+});
+
+test("personal settings page renders profile, account and password sections", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("admin@example.com");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
+  await page.getByRole("button", { name: "用户菜单" }).click();
+  await page.getByRole("menuitem", { name: "个人设置" }).click();
+  await expect(page.getByRole("heading", { name: "个人设置" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "个人资料" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "账号信息" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "修改密码" })).toBeVisible();
+  await expect(page.getByLabel("显示名字")).toHaveValue("Admin");
 });

@@ -8,11 +8,13 @@ export interface TopBarProps {
   emailLabel?: string;
   userInitial?: string;
   userEmail?: string;
+  userName?: string;
+  userAvatar?: string | null;
   isAdmin?: boolean;
   isLoggedIn?: boolean;
 }
 
-export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, isAdmin, isLoggedIn }: TopBarProps) {
+export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, userName, userAvatar, isAdmin, isLoggedIn }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const statusText =
     emailStatus === "connected" ? (emailLabel || "已连接邮箱")
@@ -57,9 +59,12 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="用户菜单"
-            className="flex h-10 w-10 items-center justify-center rounded-full sm:h-11 sm:w-11 bg-[#e9ebf0] text-[16px] font-semibold text-[#3a3a3f] shadow-[inset_0_1px_0_rgba(255,255,255,.95)]"
+            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full sm:h-11 sm:w-11 bg-[#e9ebf0] text-[16px] font-semibold text-[#3a3a3f] shadow-[inset_0_1px_0_rgba(255,255,255,.95)]"
           >
-            {userInitial}
+            {userAvatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={userAvatar} alt="我的头像" className="h-full w-full object-cover" />
+            ) : userInitial}
           </button>
           {menuOpen && (
             <nav role="menu" className="glass absolute right-0 top-[52px] w-52 rounded-3xl p-2 text-[15px]">
@@ -67,10 +72,12 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
                 <>
                   {userEmail && (
                     <div className="border-b border-white/60 px-4 py-2.5">
-                      <div className="truncate text-[14px] font-semibold">{userEmail}</div>
+                      <div className="truncate text-[14px] font-semibold">{userName || userEmail}</div>
+                      {userName && <div className="truncate text-[12px] text-[#6e6e73]">{userEmail}</div>}
                       <div className="text-[12px] text-[#6e6e73]">{isAdmin ? "管理员账号" : "个人账号"}</div>
                     </div>
                   )}
+                  <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/settings">个人设置</Link>
                   <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/history">邮件历史</Link>
                   <Link role="menuitem" className="block rounded-2xl px-4 py-2.5 hover:bg-white/70" href="/email-accounts">邮箱管理</Link>
                   {isAdmin && (

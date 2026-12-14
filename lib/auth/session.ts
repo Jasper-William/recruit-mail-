@@ -15,6 +15,7 @@ export interface SessionUser {
   display_name?: string | null;
   must_change_password?: boolean;
   organization_id?: string | null;
+  avatar_url?: string | null;
 }
 
 function normalizeProfile(row: Record<string, unknown> | null): SessionUser | null {
@@ -26,6 +27,7 @@ function normalizeProfile(row: Record<string, unknown> | null): SessionUser | nu
     display_name: (row.display_name as string) ?? null,
     must_change_password: Boolean(row.must_change_password),
     organization_id: (row.organization_id as string) ?? null,
+    avatar_url: (row.avatar_url as string) ?? null,
   };
 }
 

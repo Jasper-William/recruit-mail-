@@ -38,6 +38,8 @@ export default async function HomePage() {
       <div className="orb orb-b" aria-hidden />
       <TopBar emailStatus={email.status} emailLabel={email.label}
         userEmail={user.username || user.email}
+        userName={user.display_name || undefined}
+        userAvatar={user.avatar_url}
         userInitial={(name[0] || "L").toUpperCase()}
         isAdmin={user.role === "ADMIN"} isLoggedIn />
       {announcements.length > 0 && (
