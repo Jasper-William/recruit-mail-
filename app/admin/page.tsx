@@ -15,6 +15,8 @@ import {
 } from "@/lib/admin/dashboard";
 import { errorHint, formatDateTime, messageStatusLabel } from "@/lib/email/labels";
 import { InviteActions } from "./InviteActions";
+import { AdminNav } from "./AdminNav";
+import { dailyTrend, failureDistribution, trendWindowStart } from "@/lib/admin/analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +26,15 @@ export const dynamic = "force-dynamic";
  * database count loaded server-side in parallel. ACCEPTED means the
  * provider accepted the mail, not that it was delivered.
  */
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requirePageAdmin();
+  const daysParam = (await searchParams).days;
+  const trendDays: 7 | 30 = daysParam === "30" ? 30 : 7;
+  const trendStart = trendWindowStart(trendDays);
   const admin = supabaseAdmin();
   const todayStart = startOfTodayShanghai();
 
@@ -45,6 +54,9 @@ export default async function AdminDashboardPage() {
     anomaliesResult,
     aiToday,
     aiTotal,
+    trendSentResult,
+    trendAiResult,
+    failureCodesResult,
   ] = await Promise.all([
     admin
       .from("profiles")
@@ -95,6 +107,12 @@ export default async function AdminDashboardPage() {
     countOf(
       admin.from("ai_generation_events").select("id", { count: "exact", head: true }),
     ),
+    admin.from("email_messages").select("sent_at,created_at")
+      .eq("status", "ACCEPTED").gte("created_at", trendStart).limit(10000),
+    admin.from("ai_generation_events").select("created_at")
+      .gte("created_at", trendStart).limit(10000),
+    admin.from("email_messages").select("error_code")
+      .in("status", ["FAILED", "UNKNOWN"]).limit(5000),
   ]);
 
   const profiles = (profilesResult.data ?? []) as DashboardProfile[];
@@ -109,6 +127,15 @@ export default async function AdminDashboardPage() {
     FAILED: queueFailed,
   });
   const anomalies = anomaliesResult.data ?? [];
+  const trend = dailyTrend(
+    (trendSentResult.data ?? []).map((r) => r.sent_at ?? r.created_at),
+    (trendAiResult.data ?? []).map((r) => r.created_at),
+    trendDays,
+  );
+  const trendMax = Math.max(1, ...trend.flatMap((t) => [t.sent, t.ai]));
+  const failures = failureDistribution(
+    (failureCodesResult.data ?? []).map((r) => r.error_code),
+  );
 
   const stats: Array<{ label: string; value: number }> = [
     { label: "总用户", value: overview.total },
@@ -128,10 +155,7 @@ export default async function AdminDashboardPage() {
   return (
     <PageShell title="管理后台" description="用户、邮箱、邀请、队列与 AI 用量一览。仅管理员可见。">
       <div className="space-y-6">
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link className="btn-primary" href="/admin/users">用户管理</Link>
-          <Link className="btn-ghost" href="/history">发送历史</Link>
-        </div>
+        <AdminNav active="/admin" />
 
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="概览">
           <h2 className="text-[19px] font-semibold">概览</h2>
@@ -146,6 +170,52 @@ export default async function AdminDashboardPage() {
           <p className="mt-4 text-[13px] text-[#6e6e73]">
             发送数按「服务商已接受」统计，不代表已送达对方邮箱。
           </p>
+        </section>
+
+
+        <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="发送与 AI 趋势">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[19px] font-semibold">发送与 AI 趋势</h2>
+            <div className="flex gap-2 text-[14px]">
+              <Link className={trendDays === 7 ? "btn-primary !px-4 !py-1.5" : "btn-ghost !px-4 !py-1.5"} href="/admin?days=7">近 7 天</Link>
+              <Link className={trendDays === 30 ? "btn-primary !px-4 !py-1.5" : "btn-ghost !px-4 !py-1.5"} href="/admin?days=30">近 30 天</Link>
+            </div>
+          </div>
+          <div className="mt-4 flex gap-5 text-[13px] text-[#6e6e73]">
+            <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#5b7fa6]" />发送（服务商已接受）</span>
+            <span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#d99a4e]" />AI 生成</span>
+          </div>
+          <div className="mt-5 flex h-40 items-end gap-1" role="img" aria-label={`近 ${trendDays} 天发送与 AI 生成趋势`}>
+            {trend.map((point) => (
+              <div key={point.day} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${point.day} 发送 ${point.sent} · AI ${point.ai}`}>
+                <div className="flex h-32 w-full items-end justify-center gap-0.5">
+                  <div className="w-2 rounded-t bg-[#5b7fa6] sm:w-3" style={{ height: `${Math.max(point.sent ? 6 : 0, (point.sent / trendMax) * 100)}%` }} />
+                  <div className="w-2 rounded-t bg-[#d99a4e] sm:w-3" style={{ height: `${Math.max(point.ai ? 6 : 0, (point.ai / trendMax) * 100)}%` }} />
+                </div>
+                {(trendDays === 7 || point.day.endsWith("-01") || point === trend[trend.length - 1]) && (
+                  <span className="text-[10px] text-[#6e6e73]">{point.label}</span>
+                )}
+              </div>
+            ))}
+          </div>
+          <h3 className="mt-7 text-[16px] font-semibold">失败原因分析</h3>
+          {failures.total === 0 ? (
+            <p className="mt-3 text-[15px] text-[#6e6e73]">暂无失败或结果不确定的发送。</p>
+          ) : (
+            <ul className="mt-4 space-y-3 text-[14px]">
+              {failures.slices.map((slice) => (
+                <li key={slice.code}>
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <span>{errorHint(slice.code) ?? slice.code}</span>
+                    <span className="text-[#6e6e73]">{slice.count} 次 · {slice.percent}%</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/70">
+                    <div className="h-full rounded-full bg-[#c26d5c]" style={{ width: `${slice.percent}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="邮箱连接状态">
@@ -163,7 +233,7 @@ export default async function AdminDashboardPage() {
               <tbody>
                 {rows.map(({ user, accounts, defaultAccount }) => (
                   <tr key={user.id} className="border-b border-white/70 align-top">
-                    <td className="py-3.5 pr-4">{user.email}</td>
+                    <td className="py-3.5 pr-4"><Link className="underline" href={`/admin/users/${user.id}`}>{user.email}</Link></td>
                     <td className="py-3.5 pr-4">{PROFILE_STATUS_LABELS[user.status] ?? user.status}</td>
                     <td className="py-3.5 pr-4">
                       {accounts.length === 0 ? (
@@ -220,7 +290,7 @@ export default async function AdminDashboardPage() {
                 <tbody>
                   {invited.map((user) => (
                     <tr key={user.id} className="border-b border-white/70 align-top">
-                      <td className="py-3.5 pr-4">{user.email}</td>
+                      <td className="py-3.5 pr-4"><Link className="underline" href={`/admin/users/${user.id}`}>{user.email}</Link></td>
                       <td className="py-3.5 pr-4 whitespace-nowrap">{formatDateTime(user.created_at)}</td>
                       <td className="py-3.5">
                         <InviteActions userId={user.id} email={user.email} />

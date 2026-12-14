@@ -88,7 +88,7 @@ describe("admin dashboard page structure", () => {
       expect(page).toContain(section);
     }
     expect(page).toContain('href="/admin/users"');
-    expect(page).toContain('href="/history"');
+    expect(page).toContain('AdminNav');
   });
 
   it("invite actions reuse resend logic and offer copy-link fallback", () => {

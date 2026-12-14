@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("SEC-01 unauthenticated business pages redirect to login", async ({ page }) => {
-  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users"]) {
+  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }
@@ -42,4 +42,18 @@ test("admin dashboard renders overview sections for admin", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "邀请状态" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "队列状态" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "AI 用量" })).toBeVisible();
+});
+
+test("admin batch-1 pages render for admin", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("邮箱").fill("admin@example.com");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: "用更智能的方式，触达合适的人才。" })).toBeVisible();
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "发送与 AI 趋势" })).toBeVisible();
+  await page.goto("/admin/history");
+  await expect(page.getByRole("heading", { name: "全局发送记录" })).toBeVisible();
+  await page.goto("/admin/audit");
+  await expect(page.getByRole("heading", { name: "操作审计" })).toBeVisible();
 });

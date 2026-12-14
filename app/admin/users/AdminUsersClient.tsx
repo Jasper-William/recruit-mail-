@@ -74,7 +74,7 @@ export function AdminUsersClient() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id} className="border-b border-white/70">
-                    <td className="py-3.5 pr-4">{u.email}</td>
+                    <td className="py-3.5 pr-4"><a className="underline" href={`/admin/users/${u.id}`}>{u.email}</a></td>
                     <td className="py-3.5 pr-4">{u.role === "ADMIN" ? "管理员" : "普通用户"}</td>
                     <td className="py-3.5 pr-4 font-medium">{{ INVITED: "已邀请（待激活）", ACTIVE: "正常", DISABLED: "已停用" }[u.status] || u.status}</td>
                     <td className="py-3.5 pr-4 whitespace-nowrap">{new Date(u.created_at).toLocaleString("zh-CN")}</td>

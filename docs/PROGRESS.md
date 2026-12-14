@@ -264,3 +264,10 @@ Nothing in this round is VERIFIED on Preview yet.
   locally (lint/typecheck pass, 92 unit tests, build pass, E2E 5/5 with
   test double); not pushed/deployed, real-environment verification and
   owner visual acceptance pending.
+
+## 2026-12-14 管理后台第一批（IMPLEMENTED + TESTED，未上线）
+- /admin/history 全局发送记录：用户/状态/日期筛选、收件人搜索、分页、CSV 导出（Excel 可打开，公式注入防护），查看与导出均审计。
+- /admin/users/[id] 用户详情：基本信息、邮箱连接、发送/AI 用量、最近发送与相关审计、邀请/停用/恢复复用现有逻辑。
+- /admin/audit 操作审计：操作类型/操作人筛选分页，中文标签。
+- /admin 首页新增近 7/30 天发送与 AI 趋势（CSS 柱状，上海时区）与失败原因分布；后台导航统一（概览/发送记录/用户/审计）。
+- 全部仅管理员、真实查库、不展示正文/凭证。lint/typecheck PASS，单元 16 文件/99 测试 PASS，build PASS，E2E 6/6（测试替身）。待负责人审批上线后真实数据验证。
