@@ -322,3 +322,8 @@ Nothing in this round is VERIFIED on Preview yet.
 ## 2026-12-14 后台用户名建号 UI（紧急修复）
 - /admin/users 新增「创建用户名账号」主表单（用户名/显示名/角色），接 /api/admin/accounts；初始密码一次性展示、可复制、关闭前确认且关闭后清空不再显示；邮箱邀请保留为「旧方式」次要区块。用户列表优先显示 username（GET 含 username，迁移 0007 未执行时回退旧查询）。
 - 测试：lint/typecheck PASS，单元 26 文件/191 PASS（新增 5），build PASS，E2E 13/13（新增建号全流程，API 路由拦截+Supabase 测试替身）；1440 截图目视确认。状态 IMPLEMENTED + TESTED，单独 commit 未推送；真实 Supabase 建号待上线后验证。
+
+## 2026-12-14 全功能检查前台缺口修复（7 项）
+- 候选人详情「用 AI 起草」带 candidateEmail/candidateName searchParams 到 /ai-send 预填（可编辑、不自动生成/发送）；/auth/change-password 页面守卫（未登录→登录、停用→登录停用提示、INVITED→激活页、非 must_change→/settings#change-password）+ API 校验 must_change_password 否则 403（非 ACTIVE 亦 403）；登录 ?disabled=1 显示停用提示。
+- 候选人添加表单补 phone/location/summary，详情可编辑 summary/当前职位/当前公司（PATCH 空值归一为 null）；历史页补开始/结束日期筛选（本地整天范围转 dateFrom/dateTo，含清除与范围校验）；AI 页邮箱加载失败明确报错+重试、不再误报「暂无可用邮箱」（含加载中状态）；设置页发件邮箱加「去管理」链接，失效邮箱行加「重新连接」（Gmail 授权流；Outlook 行与入口仍显示「功能正在开发中...」，负责人要求保留）。
+- 测试：lint/typecheck PASS，单元 27 文件/203 PASS（新增 frontend-gaps 12），build PASS，E2E 20/20（新增 7：停用提示、改密重定向、详情编辑+AI 预填、添加表单字段、历史日期参数、AI 邮箱加载失败、失效邮箱重连；截图用例因并行负载超时放宽至 240s，截图文件未纳入提交）。状态 IMPLEMENTED + TESTED，单独 commit 未推送未上线；真实 Supabase/邮箱验证待上线后。

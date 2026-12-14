@@ -30,8 +30,6 @@ export async function POST(request: Request) {
       throw new ApiError(400, "INVALID_USERNAME", "用户名须以字母开头，3-32 位小写字母/数字/._-");
     const admin = supabaseAdmin();
     const organizationId = await ensureLinkOrganizationId();
-    const { data: existing } = await admin.from("profiles").select("id").eq("username", username) // stored normalized; ilike would treat _ as wildcard.maybeSingle();
-    if (existing) throw new ApiError(409, "USERNAME_TAKEN", "该用户名已被使用（全平台唯一）");
     const initialPassword = generateInitialPassword();
     const authEmail = usernameToAuthEmail(username);
     const { data, error } = await admin.auth.admin.createUser({

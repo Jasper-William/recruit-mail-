@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Notice } from "@/components/layout/Notice";
 import { scanStatusLabel, type CvScanStatus } from "@/lib/v2/cv";
+import { aiSendHrefForCandidate } from "@/lib/v2/candidates";
 
 export interface CandidateCvItem {
   id: string;
@@ -97,17 +99,41 @@ export function CandidateCvList({ candidateId, cvs, cvsError }: {
   );
 }
 
-export function CandidateDetailClient({ id, status, email }: { id: string; status: string; email: string | null }) {
+export function CandidateDetailClient({ id, status, email, name, currentTitle, currentCompany, summary }: {
+  id: string; status: string; email: string | null; name: string;
+  currentTitle: string | null; currentCompany: string | null; summary: string | null;
+}) {
+  const router = useRouter();
   const [current, setCurrent] = useState(status);
+  const [title, setTitle] = useState(currentTitle ?? "");
+  const [company, setCompany] = useState(currentCompany ?? "");
+  const [summaryText, setSummaryText] = useState(summary ?? "");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
+  async function patch(body: Record<string, unknown>): Promise<boolean> {
+    const res = await fetch(`/api/candidates/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) { const d = await res.json().catch(() => null); setError(d?.error?.message || "更新失败"); return false; }
+    return true;
+  }
   async function update(next: string) {
-    const res = await fetch(`/api/candidates/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: next }) });
-    if (!res.ok) { const d = await res.json().catch(() => null); setError(d?.error?.message || "更新失败"); return; }
-    setCurrent(next);
+    setError(""); setNotice("");
+    if (await patch({ status: next })) setCurrent(next);
+  }
+  async function saveProfile() {
+    setError(""); setNotice(""); setSaving(true);
+    const ok = await patch({
+      currentTitle: title.trim() || null,
+      currentCompany: company.trim() || null,
+      summary: summaryText.trim() || null,
+    });
+    setSaving(false);
+    if (ok) { setNotice("候选人信息已保存"); router.refresh(); }
   }
   return (
-    <div className="mt-7 space-y-4">
+    <div className="mt-7 space-y-5">
       {error && <Notice kind="error">{error}</Notice>}
+      {notice && <Notice kind="success">{notice}</Notice>}
       <label className="block text-[14px] font-medium">跟进状态
         <select className="field mt-2 max-w-[240px]" value={current} onChange={(e) => update(e.target.value)}>
           <option value="NEW">新候选人</option>
@@ -116,7 +142,23 @@ export function CandidateDetailClient({ id, status, email }: { id: string; statu
           <option value="ARCHIVED">已归档</option>
         </select>
       </label>
-      {email && <Link href="/ai-send" className="btn-primary">用 AI 起草触达邮件</Link>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-[14px] font-medium">当前职位
+          <input className="field mt-2" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="例如：机器人算法工程师" aria-label="当前职位" />
+        </label>
+        <label className="block text-[14px] font-medium">当前公司
+          <input className="field mt-2" value={company} maxLength={120} onChange={(e) => setCompany(e.target.value)} placeholder="例如：某机器人公司" aria-label="当前公司" />
+        </label>
+      </div>
+      <label className="block text-[14px] font-medium">候选人简介
+        <textarea className="field mt-2 min-h-[120px]" value={summaryText} maxLength={4000} onChange={(e) => setSummaryText(e.target.value)} placeholder="背景、亮点、跟进要点…" aria-label="候选人简介" />
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-ghost" disabled={saving} onClick={saveProfile}>
+          {saving ? "保存中…" : "保存候选人信息"}
+        </button>
+        {email && <Link href={aiSendHrefForCandidate({ email, name })} className="btn-primary">用 AI 起草触达邮件</Link>}
+      </div>
     </div>
   );
 }

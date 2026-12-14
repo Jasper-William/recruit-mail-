@@ -14,7 +14,6 @@ export function canAccessBusiness(status: ProfileStatus): boolean {
 export function isAllowedAdminTransition(from: ProfileStatus, to: ProfileStatus): boolean {
   if (from === "ACTIVE" && to === "DISABLED") return true;
   if (from === "DISABLED" && to === "ACTIVE") return true;
-  if (from === "INVITED" && to === "DISABLED") return true;
   return false;
 }
 
@@ -24,4 +23,20 @@ export function pageRedirectFor(status: ProfileStatus | null): string | null {
   if (status === "INVITED") return "/auth/set-password";
   if (status === "DISABLED") return "/login?disabled=1";
   return "/login";
+}
+
+/**
+ * Guard for the forced first-login password change page. Only ACTIVE
+ * accounts still flagged must_change_password may stay; everyone else is
+ * sent to the flow that fits them (regular password change lives in
+ * personal settings and verifies the current password).
+ */
+export function changePasswordRedirectFor(
+  profile: { status: ProfileStatus; must_change_password?: boolean } | null,
+): string | null {
+  if (!profile) return "/login";
+  if (profile.status === "DISABLED") return "/login?disabled=1";
+  if (profile.status === "INVITED") return "/auth/set-password";
+  if (!profile.must_change_password) return "/settings#change-password";
+  return null;
 }

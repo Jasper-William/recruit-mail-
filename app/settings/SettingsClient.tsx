@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 interface Props {
@@ -88,11 +89,13 @@ export function SettingsClient(p: Props) {
           <div className="flex justify-between gap-4"><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">发件邮箱</dt>
             <dd className="text-right font-medium">{p.emailAccounts.length
               ? p.emailAccounts.map((a) => `${a.email}（${a.status === "CONNECTED" ? "已连接" : "需重新授权"}${a.isDefault ? " · 默认" : ""}）`).join("、")
-              : "未连接"}</dd></div>
+              : "未连接"}
+              <Link href="/email-accounts" className="ml-3 font-semibold underline">去管理</Link>
+            </dd></div>
         </dl>
       </section>
 
-      <section className="glass rounded-[28px] p-6 sm:p-8" aria-label="修改密码">
+      <section id="change-password" className="glass scroll-mt-24 rounded-[28px] p-6 sm:p-8" aria-label="修改密码">
         <h2 className="text-[19px] font-semibold">修改密码</h2>
         <label className="mt-5 block text-[14px] font-medium" htmlFor="current-password">当前密码</label>
         <input id="current-password" type="password" className="field mt-2 w-full" value={current} autoComplete="current-password" onChange={(e) => setCurrent(e.target.value)} />

@@ -14,6 +14,15 @@ const USER = {
   created_at: new Date().toISOString(),
 };
 const PROFILE = { id: USER.id, email: USER.email, role: "ADMIN", status: "ACTIVE", display_name: "Admin", created_at: USER.created_at };
+const ORG_MEMBER = { organization_id: "org-1", organizations: { name: "邻客咨询" } };
+const CANDIDATE = {
+  id: "33333333-3333-4333-8333-333333333333", organization_id: "org-1",
+  full_name: "张三", email: "zhangsan@example.com", phone: "13800000000",
+  current_title: "机器人算法工程师", current_company: "示例机器人公司",
+  location: "深圳", summary: "具身智能方向候选人。", source: "MANUAL",
+  status: "NEW", created_by: USER.id,
+  created_at: USER.created_at, updated_at: USER.created_at,
+};
 const SESSION = {
   access_token: "test-access-token",
   token_type: "bearer",
@@ -45,6 +54,16 @@ const server = createServer((req, res) => {
   if (url.pathname.startsWith("/rest/v1/profiles")) {
     const accept = req.headers.accept || "";
     return send(res, 200, accept.includes("vnd.pgrst.object") ? PROFILE : [PROFILE]);
+  }
+  if (url.pathname.startsWith("/rest/v1/organization_members")) {
+    const accept = req.headers.accept || "";
+    return send(res, 200, accept.includes("vnd.pgrst.object") ? ORG_MEMBER : [ORG_MEMBER]);
+  }
+  if (url.pathname.startsWith("/rest/v1/candidates")) {
+    const accept = req.headers.accept || "";
+    res.setHeader("Content-Range", "0-0/1");
+    if (req.method === "HEAD") { res.writeHead(200, { "Access-Control-Allow-Origin": "*" }); return res.end(); }
+    return send(res, 200, accept.includes("vnd.pgrst.object") ? CANDIDATE : [CANDIDATE]);
   }
   if (url.pathname.startsWith("/rest/v1/email_accounts")) return send(res, 200, []);
   if (url.pathname.startsWith("/rest/v1/email_messages")) {

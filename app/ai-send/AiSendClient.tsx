@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { providerLabel } from "@/lib/email/labels";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/layout/Notice";
 import { apiFetch, newIdempotencyKey, type EmailAccount } from "@/components/ui/client-api";
 
 type Mode = "JD" | "RESUME" | "JD_RESUME";
 
-export function AiSendClient() {
+export function AiSendClient({ initialCandidateEmail = "", initialCandidateName = "" }: {
+  initialCandidateEmail?: string; initialCandidateName?: string;
+}) {
   const [mode, setMode] = useState<Mode>("JD_RESUME");
   const [jdText, setJdText] = useState("");
   const [resumeText, setResumeText] = useState("");
-  const [candidateName, setCandidateName] = useState("");
-  const [candidateEmail, setCandidateEmail] = useState("");
+  const [candidateName, setCandidateName] = useState(initialCandidateName);
+  const [candidateEmail, setCandidateEmail] = useState(initialCandidateEmail);
   const [jobTitle, setJobTitle] = useState("");
   const [language, setLanguage] = useState<"zh-CN" | "en">("zh-CN");
   const [tone, setTone] = useState("professional");
@@ -23,6 +25,8 @@ export function AiSendClient() {
   const [body, setBody] = useState("");
   const [notes, setNotes] = useState<string[]>([]);
   const [accounts, setAccounts] = useState<EmailAccount[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(true);
+  const [accountsError, setAccountsError] = useState("");
   const [accountId, setAccountId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -31,16 +35,28 @@ export function AiSendClient() {
   const [confirmSend, setConfirmSend] = useState(false);
   const idempotencyKey = useRef(newIdempotencyKey());
 
-  useEffect(() => {
+  const loadAccounts = useCallback(() => {
     apiFetch<EmailAccount[]>("/api/email-accounts")
       .then((list) => {
         setAccounts(list);
+        setAccountsError("");
         const usable = list.find((a) => a.is_default && a.connection_status === "CONNECTED")
           ?? list.find((a) => a.connection_status === "CONNECTED");
         if (usable) setAccountId(usable.id);
       })
-      .catch(() => {});
+      .catch((e: unknown) => {
+        // A load failure is not "no mailbox connected" — say so plainly
+        // instead of steering the user to reconnect a healthy mailbox.
+        setAccountsError(e instanceof Error ? e.message : "请求失败，请稍后重试");
+      })
+      .finally(() => setAccountsLoading(false));
   }, []);
+  useEffect(loadAccounts, [loadAccounts]);
+  function retryAccounts() {
+    setAccountsLoading(true);
+    setAccountsError("");
+    loadAccounts();
+  }
 
   async function readFile(file: File, setter: (t: string) => void) {
     setError("");
@@ -107,6 +123,12 @@ export function AiSendClient() {
     <>
       <div className="glass space-y-7 rounded-[36px] px-7 py-9 sm:px-10">
         {error && <Notice kind="error">{error}</Notice>}
+        {accountsError && (
+          <Notice kind="error">
+            发件邮箱加载失败：{accountsError}。这不代表邮箱未连接，请稍后重试。
+            <button type="button" className="ml-2 font-semibold underline" onClick={retryAccounts}>重试</button>
+          </Notice>
+        )}
         {notice && <Notice kind="success">{notice}</Notice>}
 
         <div className="grid grid-cols-3 gap-2 rounded-full bg-white/50 dark:bg-white/10 p-1.5" role="tablist" aria-label="生成模式">
@@ -187,7 +209,14 @@ export function AiSendClient() {
               <textarea className="field mt-2 min-h-[220px]" value={body} onChange={(e) => setBody(e.target.value)} />
             </label>
             <label className="block text-[15px] font-semibold">发件邮箱
-              {accounts.length === 0 ? (
+              {accountsError ? (
+                <span className="mt-2 block text-[15px] font-normal text-red-700 dark:text-red-300">
+                  发件邮箱加载失败：{accountsError}。
+                  <button type="button" className="font-semibold underline" onClick={retryAccounts}>重试加载</button>
+                </span>
+              ) : accountsLoading ? (
+                <span className="mt-2 block text-[15px] font-normal text-[#6e6e73] dark:text-[#b8b8c0]">正在加载发件邮箱…</span>
+              ) : accounts.length === 0 ? (
                 <span className="mt-2 block text-[15px] font-normal text-[#6e6e73] dark:text-[#b8b8c0]">暂无可用邮箱。<Link className="font-semibold underline" href="/email-accounts">去连接邮箱</Link></span>
               ) : (
                 <select className="field mt-2" value={accountId} onChange={(e) => setAccountId(e.target.value)}>

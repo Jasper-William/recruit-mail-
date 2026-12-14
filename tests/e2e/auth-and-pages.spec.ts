@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("SEC-01 unauthenticated business pages redirect to login", async ({ page }) => {
-  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit", "/admin/settings", "/admin/suppression", "/admin/announcements", "/admin/invites", "/admin/queue", "/admin/exports", "/candidates", "/talent", "/mail", "/settings"]) {
+  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit", "/admin/settings", "/admin/suppression", "/admin/announcements", "/admin/invites", "/admin/queue", "/admin/exports", "/candidates", "/talent", "/mail", "/settings", "/auth/change-password"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }
@@ -190,4 +190,136 @@ test("admin creates username account and sees initial password once", async ({ p
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "我已保存，关闭" }).click();
   await expect(page.getByLabel("初始密码")).toHaveCount(0);
+});
+
+async function loginAsAdmin(page: import("@playwright/test").Page) {
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("admin@example.com");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
+}
+
+test("login ?disabled=1 shows the disabled notice", async ({ page }) => {
+  await page.goto("/login?disabled=1");
+  await expect(page.getByText("账号已被停用，请联系管理员处理后再登录。")).toBeVisible();
+});
+
+test("change-password page redirects non-must-change users to settings", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.goto("/auth/change-password");
+  await expect(page).toHaveURL(/\/settings#change-password/);
+  await expect(page.getByRole("heading", { name: "修改密码" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "去管理" })).toHaveAttribute("href", "/email-accounts");
+});
+
+test("candidate detail edits profile and AI draft carries recipient", async ({ page }) => {
+  await loginAsAdmin(page);
+  let patchBody: Record<string, unknown> | null = null;
+  await page.route("**/api/candidates/33333333-3333-4333-8333-333333333333", async (route) => {
+    patchBody = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: {} }) });
+  });
+  await page.goto("/candidates/33333333-3333-4333-8333-333333333333");
+  await expect(page.getByRole("heading", { name: "张三" })).toBeVisible();
+  await page.getByLabel("当前职位", { exact: true }).fill("具身智能算法负责人");
+  await page.getByLabel("当前公司", { exact: true }).fill("新公司");
+  await page.getByLabel("候选人简介", { exact: true }).fill("更新后的简介。");
+  await page.getByRole("button", { name: "保存候选人信息" }).click();
+  await expect(page.getByText("候选人信息已保存")).toBeVisible();
+  expect(patchBody).toEqual({
+    currentTitle: "具身智能算法负责人", currentCompany: "新公司", summary: "更新后的简介。",
+  });
+  await page.getByRole("link", { name: "用 AI 起草触达邮件" }).click();
+  await expect(page).toHaveURL(/\/ai-send\?candidateEmail=zhangsan%40example\.com/);
+  await expect(page.getByLabel(/候选人邮箱/)).toHaveValue("zhangsan@example.com");
+  await expect(page.getByLabel(/候选人姓名/)).toHaveValue("张三");
+});
+
+test("candidate add form submits phone, location and summary", async ({ page }) => {
+  await loginAsAdmin(page);
+  let postBody: Record<string, unknown> | null = null;
+  await page.route("**/api/candidates", async (route) => {
+    if (route.request().method() === "POST") {
+      postBody = route.request().postDataJSON();
+      await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ success: true, data: { id: "x" } }) });
+    } else {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: [] }) });
+    }
+  });
+  await page.goto("/candidates");
+  await page.getByLabel("候选人姓名（必填）").fill("李四");
+  await page.getByLabel("候选人电话").fill("13900000000");
+  await page.getByLabel("候选人城市").fill("上海");
+  await page.getByLabel("候选人简介").fill("机器人感知背景。");
+  await page.getByRole("button", { name: "添加", exact: true }).click();
+  await expect(page.getByText("候选人已添加")).toBeVisible();
+  expect(postBody).toMatchObject({ fullName: "李四", phone: "13900000000", location: "上海", summary: "机器人感知背景。" });
+});
+
+test("history date filter sends dateFrom/dateTo", async ({ page }) => {
+  await loginAsAdmin(page);
+  const urls: string[] = [];
+  await page.route("**/api/history**", async (route) => {
+    urls.push(route.request().url());
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ success: true, data: { items: [], page: 1, pageSize: 20, total: 0 } }),
+    });
+  });
+  await page.goto("/history");
+  await page.getByLabel("开始日期").fill("2026-12-01");
+  await page.getByLabel("结束日期").fill("2026-12-14");
+  await expect.poll(() => urls.some((u) => u.includes("dateFrom=") && u.includes("dateTo="))).toBe(true);
+  const last = new URL(urls.filter((u) => u.includes("dateTo=")).at(-1)!);
+  const from = new Date(last.searchParams.get("dateFrom")!);
+  const to = new Date(last.searchParams.get("dateTo")!);
+  expect(to.getTime() - from.getTime()).toBeGreaterThan(13 * 24 * 3600 * 1000);
+  await page.getByRole("button", { name: "清除日期" }).click();
+  await expect(page.getByLabel("开始日期")).toHaveValue("");
+});
+
+test("AI page mailbox load failure is not reported as no mailbox", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.route("**/api/email-accounts", async (route) => {
+    await route.fulfill({
+      status: 500, contentType: "application/json",
+      body: JSON.stringify({ success: false, error: { code: "INTERNAL_ERROR", message: "邮箱服务暂时异常" } }),
+    });
+  });
+  await page.route("**/api/ai/generate-email", async (route) => {
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({ success: true, data: { subject: "邀约", body: "正文", notes: [] } }),
+    });
+  });
+  await page.goto("/ai-send");
+  await expect(page.getByText(/发件邮箱加载失败/).first()).toBeVisible();
+  await page.getByRole("button", { name: "生成邮件草稿" }).click();
+  await expect(page.getByText("草稿（可编辑）")).toBeVisible();
+  await expect(page.getByText(/发件邮箱加载失败/).first()).toBeVisible();
+  await expect(page.getByText(/暂无可用邮箱/)).toHaveCount(0);
+});
+
+test("expired mailbox row reconnects through Gmail", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.route("**/api/email-accounts", async (route) => {
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        data: [{
+          id: "acc-1", provider: "GMAIL", email_address: "me@example.com",
+          connection_status: "REAUTH_REQUIRED", is_default: true, last_verified_at: null,
+        }],
+      }),
+    });
+  });
+  await page.route("**/api/email-accounts/oauth/google", async (route) => {
+    await route.fulfill({ status: 200, contentType: "text/html", body: "<p>google oauth</p>" });
+  });
+  await page.goto("/email-accounts");
+  await expect(page.getByText(/授权失效，需重新连接/)).toBeVisible();
+  await page.getByRole("button", { name: "重新连接" }).click();
+  await expect(page).toHaveURL(/\/api\/email-accounts\/oauth\/google/);
 });

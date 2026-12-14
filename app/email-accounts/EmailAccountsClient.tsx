@@ -77,7 +77,17 @@ function EmailAccountsInner() {
                   <p className="font-semibold">{a.email_address}{a.is_default && <span className="ml-2 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] px-2.5 py-0.5 text-[12px] text-white">默认</span>}</p>
                   <p className="mt-1 text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">{providerLabel(a.provider)} · {statusText(a)}{a.last_verified_at ? ` · 最近验证 ${new Date(a.last_verified_at).toLocaleString("zh-CN")}` : ""}</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {a.connection_status !== "CONNECTED" && (
+                    <button className="btn-primary !px-4 !py-2 text-[14px]" type="button"
+                      onClick={() => {
+                        // Outlook stays a developing placeholder (owner
+                        // decision); other expired mailboxes reconnect
+                        // through the Gmail authorization flow.
+                        if (a.provider === "OUTLOOK") { setNotice(""); setError("功能正在开发中..."); return; }
+                        startOAuth("google");
+                      }}>重新连接</button>
+                  )}
                   {!a.is_default && a.connection_status === "CONNECTED" && (
                     <button className="btn-ghost !px-4 !py-2 text-[14px]" type="button" onClick={() => act(a.id, "default")}>设为默认</button>
                   )}

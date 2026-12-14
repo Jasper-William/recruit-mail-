@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
 import { Notice } from "@/components/layout/Notice";
 
-export function LoginForm() {
+export function LoginForm({ disabledNotice = false }: { disabledNotice?: boolean }) {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +36,9 @@ export function LoginForm() {
           <h1 className="mt-5 text-[26px] font-semibold">登录 Link-HR</h1>
           <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">使用管理员创建的用户名登录。</p>
         </div>
+        {disabledNotice && (
+          <div className="mt-7"><Notice kind="error">账号已被停用，请联系管理员处理后再登录。</Notice></div>
+        )}
         <form onSubmit={onSubmit} className="mt-9 space-y-4">
           <label className="block text-[14px] font-medium">用户名
             <input className="field mt-2" type="text" required autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="请输入用户名" />

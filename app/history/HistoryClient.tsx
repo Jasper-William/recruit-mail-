@@ -21,21 +21,31 @@ export function HistoryClient() {
   const [status, setStatus] = useState("");
   const [type, setType] = useState("");
   const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
 
+  const rangeError = dateFrom && dateTo && dateFrom > dateTo
+    ? "开始日期不能晚于结束日期，请调整日期范围。" : "";
   const load = useCallback(() => {
+    if (dateFrom && dateTo && dateFrom > dateTo) return;
     const params = new URLSearchParams({ page: String(page), pageSize: "20" });
     if (status) params.set("status", status);
     if (type) params.set("sendingType", type);
     if (search.trim()) params.set("recipientSearch", search.trim());
-    apiFetch<HistoryPage>(`/api/history?${params}`).then(setData).catch((e: Error) => setError(e.message));
-  }, [page, status, type, search]);
+    // Date inputs are local calendar days; send the full local day range.
+    if (dateFrom) params.set("dateFrom", new Date(`${dateFrom}T00:00:00`).toISOString());
+    if (dateTo) params.set("dateTo", new Date(`${dateTo}T23:59:59.999`).toISOString());
+    apiFetch<HistoryPage>(`/api/history?${params}`)
+      .then((result) => { setData(result); setError(""); })
+      .catch((e: Error) => setError(e.message));
+  }, [page, status, type, search, dateFrom, dateTo]);
   useEffect(load, [load]);
 
   return (
     <>
       <div className="glass rounded-[36px] px-7 py-9 sm:px-10">
-        {error && <Notice kind="error">{error}</Notice>}
+        {(rangeError || error) && <Notice kind="error">{rangeError || error}</Notice>}
         <div className="grid gap-3 sm:grid-cols-3">
           <input className="field" placeholder="按收件人邮箱搜索" aria-label="按收件人邮箱搜索" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <select className="field" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="发送状态">
@@ -46,6 +56,17 @@ export function HistoryClient() {
             <option value="">全部类型</option>
             {Object.entries(TYPE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
+        </div>
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="block text-[13px] font-medium text-[#6e6e73] dark:text-[#b8b8c0]">开始日期
+            <input className="field mt-1.5" type="date" aria-label="开始日期" value={dateFrom} max={dateTo || undefined} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} />
+          </label>
+          <label className="block text-[13px] font-medium text-[#6e6e73] dark:text-[#b8b8c0]">结束日期
+            <input className="field mt-1.5" type="date" aria-label="结束日期" value={dateTo} min={dateFrom || undefined} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} />
+          </label>
+          {(dateFrom || dateTo) && (
+            <button className="btn-ghost !py-2.5" type="button" onClick={() => { setDateFrom(""); setDateTo(""); setPage(1); }}>清除日期</button>
+          )}
         </div>
 
         <div className="mt-7 overflow-x-auto">

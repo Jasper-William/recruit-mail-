@@ -16,6 +16,9 @@ const pages = [
 ];
 
 test("capture visual acceptance screenshots", async ({ page }) => {
+  // 25 full-page captures; under parallel E2E load this exceeds the
+  // default 60s test timeout without anything being broken.
+  test.setTimeout(240_000);
   await page.setViewportSize(viewports[0]);
   await page.goto("/login");
   await page.screenshot({ path: "docs/screenshots/login-1440x900.png" });

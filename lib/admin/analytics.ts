@@ -153,6 +153,8 @@ export function dayBounds(dateFrom: string, dateTo: string): { from?: string; to
 
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   USER_INVITED: "邀请用户",
+  USER_CREATED: "创建用户",
+  V2_ACCOUNT_CREATED: "创建用户名账号",
   USER_INVITE_RESENT: "重发邀请",
   USER_INVITE_LINK_GENERATED: "生成邀请链接",
   USER_ACTIVATED: "用户激活",

@@ -10,6 +10,13 @@ const schema = z.object({ password: z.string().min(10).max(128) });
 export async function POST(request: Request) {
   try {
     const user = await requireUserAllowPasswordChange();
+    // This endpoint skips current-password verification, so it is only for
+    // the forced first-login change. Everyone else must use personal
+    // settings (POST /api/profile/password), which verifies the old one.
+    if (user.status !== "ACTIVE")
+      throw new ApiError(403, "ACCOUNT_NOT_ACTIVATED", "账号尚未完成激活，请先设置密码");
+    if (!user.must_change_password)
+      throw new ApiError(403, "PASSWORD_CHANGE_NOT_REQUIRED", "无需在此修改密码，请在个人设置中修改");
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new ApiError(400, "VALIDATION_ERROR", "新密码至少 10 位");
     const supabase = await supabaseServer();

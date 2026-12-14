@@ -13,7 +13,7 @@ describe("profile status machine (P0-03)", () => {
     expect(isAllowedAdminTransition("INVITED", "ACTIVE")).toBe(false);
     expect(isAllowedAdminTransition("ACTIVE", "DISABLED")).toBe(true);
     expect(isAllowedAdminTransition("DISABLED", "ACTIVE")).toBe(true);
-    expect(isAllowedAdminTransition("INVITED", "DISABLED")).toBe(true);
+    expect(isAllowedAdminTransition("INVITED", "DISABLED")).toBe(false);
     expect(isAllowedAdminTransition("ACTIVE", "ACTIVE")).toBe(false);
   });
 

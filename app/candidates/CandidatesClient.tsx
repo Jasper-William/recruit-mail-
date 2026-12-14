@@ -11,7 +11,7 @@ export function CandidatesClient() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [q, setQ] = useState("");
-  const [form, setForm] = useState({ fullName: "", email: "", currentTitle: "", currentCompany: "" });
+  const [form, setForm] = useState({ fullName: "", email: "", phone: "", currentTitle: "", currentCompany: "", location: "", summary: "" });
   const [importText, setImportText] = useState("");
 
   const load = useCallback(() => {
@@ -30,7 +30,7 @@ export function CandidatesClient() {
     const res = await fetch("/api/candidates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
     const data = await res.json().catch(() => null);
     if (!res.ok) { setError(data?.error?.message || "添加失败"); return; }
-    setForm({ fullName: "", email: "", currentTitle: "", currentCompany: "" });
+    setForm({ fullName: "", email: "", phone: "", currentTitle: "", currentCompany: "", location: "", summary: "" });
     setNotice("候选人已添加"); load();
   }
   async function importContacts() {
@@ -51,8 +51,11 @@ export function CandidatesClient() {
         <form onSubmit={add} className="mt-5 grid gap-4 sm:grid-cols-2">
           <input className="field" required placeholder="姓名 *" aria-label="候选人姓名（必填）" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
           <input className="field" type="email" placeholder="邮箱" aria-label="候选人邮箱" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input className="field" type="tel" placeholder="电话" aria-label="候选人电话" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <input className="field" placeholder="城市" aria-label="候选人城市" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
           <input className="field" placeholder="当前职位" aria-label="当前职位" value={form.currentTitle} onChange={(e) => setForm({ ...form, currentTitle: e.target.value })} />
           <input className="field" placeholder="当前公司" aria-label="当前公司" value={form.currentCompany} onChange={(e) => setForm({ ...form, currentCompany: e.target.value })} />
+          <textarea className="field min-h-[100px] sm:col-span-2" placeholder="候选人简介（背景、亮点、跟进要点）" aria-label="候选人简介" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
           <button className="btn-primary sm:col-span-2" type="submit">添加</button>
         </form>
       </section>

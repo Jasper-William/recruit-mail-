@@ -46,8 +46,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">城市</dt><dd className="mt-1 font-medium">{c.location || "—"}</dd></div>
           <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">来源</dt><dd className="mt-1 font-medium">{candidateSourceLabel(c.source)}</dd></div>
         </dl>
-        {c.summary && <p className="mt-6 whitespace-pre-wrap leading-relaxed">{c.summary}</p>}
-        <CandidateDetailClient id={c.id} status={c.status} email={c.email} />
+        <CandidateDetailClient id={c.id} status={c.status} email={c.email} name={c.full_name}
+          currentTitle={c.current_title} currentCompany={c.current_company} summary={c.summary} />
         <CandidateCvList candidateId={c.id} cvs={cvs} cvsError={cvsError} />
         <Link href="/candidates" className="mt-6 inline-block font-semibold">← 返回候选人库</Link>
       </div>

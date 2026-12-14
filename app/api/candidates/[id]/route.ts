@@ -40,9 +40,9 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     if (!parsed.success) throw new ApiError(400, "VALIDATION_ERROR", "请检查修改内容");
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (parsed.data.status) patch.status = parsed.data.status;
-    if (parsed.data.summary !== undefined) patch.summary = parsed.data.summary;
-    if (parsed.data.currentTitle !== undefined) patch.current_title = parsed.data.currentTitle;
-    if (parsed.data.currentCompany !== undefined) patch.current_company = parsed.data.currentCompany;
+    if (parsed.data.summary !== undefined) patch.summary = parsed.data.summary?.trim() || null;
+    if (parsed.data.currentTitle !== undefined) patch.current_title = parsed.data.currentTitle?.trim() || null;
+    if (parsed.data.currentCompany !== undefined) patch.current_company = parsed.data.currentCompany?.trim() || null;
     const { data, error } = await supabaseAdmin().from("candidates").update(patch)
       .eq("id", id).eq("organization_id", orgId).select(COLS).single();
     if (error) throw new ApiError(500, "UPDATE_FAILED", "更新候选人失败");
