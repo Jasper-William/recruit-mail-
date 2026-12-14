@@ -7,7 +7,7 @@ import { Notice } from "@/components/layout/Notice";
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,9 +19,9 @@ export function LoginForm() {
     if (!configured) { setError("登录服务尚未配置，请联系管理员完成 Supabase 配置。"); return; }
     setLoading(true);
     const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: identifier.includes("@") ? identifier.trim().toLowerCase() : `${identifier.trim().toLowerCase()}@users.link-hr.local`, password });
     setLoading(false);
-    if (signInError) { setError("邮箱或密码不正确，或账号已被停用。"); return; }
+    if (signInError) { setError("用户名/邮箱或密码不正确，或账号已被停用。"); return; }
     router.push("/");
     router.refresh();
   }
@@ -33,12 +33,12 @@ export function LoginForm() {
         <div className="flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 flex-none object-contain" />
-          <h1 className="mt-5 text-[26px] font-semibold">登录 Link-HR 邮件工作平台</h1>
-          <p className="mt-2 text-[15px] text-[#6e6e73]">仅限管理员创建或邀请的账号登录。</p>
+          <h1 className="mt-5 text-[26px] font-semibold">登录 Link-HR</h1>
+          <p className="mt-2 text-[15px] text-[#6e6e73]">使用管理员创建的用户名登录。</p>
         </div>
         <form onSubmit={onSubmit} className="mt-9 space-y-4">
-          <label className="block text-[14px] font-medium">邮箱
-            <input className="field mt-2" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+          <label className="block text-[14px] font-medium">用户名
+            <input className="field mt-2" type="text" required autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="请输入用户名" />
           </label>
           <label className="block text-[14px] font-medium">密码
             <input className="field mt-2" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="请输入密码" />

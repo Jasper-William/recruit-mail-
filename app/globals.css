@@ -89,3 +89,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* V2: follow-system dark theme (basic semantic layer). */
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+  body { color: #f5f5f7; background: linear-gradient(180deg, #101116 0%, #171922 55%, #1c1f2a 100%); }
+  .glass { background: linear-gradient(145deg, rgba(44,46,58,.66), rgba(30,32,42,.5)); border-color: rgba(255,255,255,.16); box-shadow: 0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18); }
+  .glass-soft { background: linear-gradient(145deg, rgba(52,54,68,.66), rgba(34,36,48,.5)); border-color: rgba(255,255,255,.16); }
+  .field { background: rgba(20,21,28,.72); border-color: rgba(255,255,255,.18); color: #f5f5f7; }
+  .btn-primary { background: #f5f5f7; color: #1d1d1f; border-color: #f5f5f7; }
+  .btn-ghost { color: #f5f5f7; background: rgba(44,46,58,.62); border-color: rgba(255,255,255,.16); }
+  .orb { opacity: .28; }
+}

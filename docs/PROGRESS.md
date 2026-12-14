@@ -287,3 +287,7 @@ Nothing in this round is VERIFIED on Preview yet.
 - 数据导出 /admin/exports：用户列表/发送历史/审计日志 CSV（Excel 可打开、公式注入防护、上限 5000 行），管理员专属、导出审计，不含正文/凭证。
 - 异常提醒与最近账号活动（概览区块）：UNKNOWN、失败激增（今日 vs 昨日）、授权失效提醒卡片；无独立登录记录表，如实说明并展示审计中的激活/邀请/邮箱连接事件，不编造登录记录。
 - 测试：lint/typecheck PASS，单元 18 文件/114 测试全过，build PASS，E2E 8/8（Supabase 测试替身）。真实数据验证与视觉 ACCEPTED 待上线后。
+
+## 2026-12-14 V2.0.1 第一阶段
+
+- 组织/用户名账号/强制改密、Dashboard 三入口、候选人库、Exa PoC 接口、ClamAV Worker 接口与骨架、迁移 0007（未执行生产）。详见 docs/V2_0_1_PHASE1.md。状态 IMPLEMENTED + TESTED，未推送未上线。

@@ -19,10 +19,10 @@ test("capture visual acceptance screenshots", async ({ page }) => {
   await page.setViewportSize(viewports[0]);
   await page.goto("/login");
   await page.screenshot({ path: "docs/screenshots/login-1440x900.png" });
-  await page.getByLabel("邮箱").fill("admin@example.com");
+  await page.getByLabel("用户名").fill("admin@example.com");
   await page.getByLabel("密码").fill("test-password-123");
   await page.getByRole("button", { name: "登录" }).click();
-  await expect(page.getByRole("heading", { name: "用更智能的方式，触达合适的人才。" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
 
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);

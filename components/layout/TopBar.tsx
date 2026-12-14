@@ -20,11 +20,17 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
     : "未连接邮箱";
   return (
     <header className="relative z-20 flex items-center justify-between px-5 pt-6 sm:px-10 lg:px-14">
-      <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Link-HR 邮件工作平台首页">
+      <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Link-HR 工作台首页">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/api/logo-mark" alt="" aria-hidden className="h-10 w-10 flex-none object-contain" />
-        <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">Link-HR 邮件工作平台</span>
+        <span className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">Link-HR</span>
       </Link>
+      <nav className="glass-soft hidden items-center gap-1 rounded-full p-1 text-[14px] font-medium md:flex" aria-label="主导航">
+        <Link className="rounded-full px-4 py-2 hover:bg-white/70" href="/">工作台</Link>
+        <Link className="rounded-full px-4 py-2 hover:bg-white/70" href="/talent">AI 寻访</Link>
+        <Link className="rounded-full px-4 py-2 hover:bg-white/70" href="/candidates">候选人库</Link>
+        <Link className="rounded-full px-4 py-2 hover:bg-white/70" href="/bulk-send">邮件触达</Link>
+      </nav>
       <div className="flex items-center gap-2.5 sm:gap-5">
         <Link
           href="/email-accounts"

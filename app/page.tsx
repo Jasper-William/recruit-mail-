@@ -2,29 +2,44 @@ import Link from "next/link";
 import { TopBar } from "@/components/layout/TopBar";
 import { requirePageUserWithMailbox } from "@/lib/auth/session";
 import { getActiveAnnouncements } from "@/lib/admin/settings";
+import { supabaseAdmin } from "@/lib/db/supabase";
 
 export const dynamic = "force-dynamic";
 
+async function candidateCount(userId: string): Promise<number | null> {
+  try {
+    const admin = supabaseAdmin();
+    const { data: member } = await admin.from("organization_members")
+      .select("organization_id").eq("user_id", userId).eq("status", "ACTIVE").limit(1).maybeSingle();
+    if (!member) return null;
+    const { count } = await admin.from("candidates")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", member.organization_id);
+    return count ?? 0;
+  } catch { return null; }
+}
+
+const ENTRIES = [
+  { href: "/talent", title: "AI 寻访", desc: "按 JD 智能寻访，或指定候选人 / 关键词搜索。", icon: "✦" },
+  { href: "/candidates", title: "候选人库", desc: "手动添加、导入联系人，统一管理候选人。", icon: "◎" },
+  { href: "/bulk-send", title: "邮件触达", desc: "批量发送固定话术，或 AI 起草后人工发送。", icon: "✉" },
+];
+
 export default async function HomePage() {
-  // Page-level login protection (P0-01): only ACTIVE users see the homepage.
   const [{ user, mailbox: email }, announcements] = await Promise.all([
     requirePageUserWithMailbox(),
     getActiveAnnouncements(),
   ]);
-
+  const count = await candidateCount(user.id);
+  const name = user.display_name || user.username || user.email.split("@")[0];
   return (
     <main className="relative min-h-screen overflow-hidden">
       <div className="orb orb-a" aria-hidden />
       <div className="orb orb-b" aria-hidden />
-      <TopBar
-        emailStatus={email.status}
-        emailLabel={email.label}
-        userEmail={user.email}
-        userInitial={(user.email[0] || "M").toUpperCase()}
-        isAdmin={user.role === "ADMIN"}
-        isLoggedIn
-      />
-
+      <TopBar emailStatus={email.status} emailLabel={email.label}
+        userEmail={user.username || user.email}
+        userInitial={(name[0] || "L").toUpperCase()}
+        isAdmin={user.role === "ADMIN"} isLoggedIn />
       {announcements.length > 0 && (
         <div className="relative z-10 mx-auto mt-6 w-full max-w-3xl space-y-3 px-6">
           {announcements.map((a) => (
@@ -35,50 +50,26 @@ export default async function HomePage() {
           ))}
         </div>
       )}
-
-      <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-[8vh] text-center sm:pt-[10vh]">
-        <h1 className="text-[34px] font-semibold leading-[1.25] tracking-[0.01em] text-[#1d1d1f] sm:text-[44px] lg:text-[48px]">
-          用更智能的方式，触达合适的人才。
-        </h1>
-        <p className="mt-5 text-[16px] leading-relaxed text-[#6e6e73] sm:text-[18px]">
-          批量发送招聘邮件，或基于 JD / 简历生成个性化沟通内容。
-        </p>
-
-        <div className="mt-14 grid w-full max-w-[880px] grid-cols-1 gap-6 sm:mt-16 md:grid-cols-2 md:gap-7">
-          <Link href="/bulk-send" className="glass home-card group flex min-h-[300px] flex-col items-center justify-center rounded-[36px] px-8 py-12" aria-label="批量发送">
-            <span className="glass-soft flex h-[76px] w-[76px] items-center justify-center rounded-[24px] text-[#5b6478]">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-                <rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" />
-              </svg>
-            </span>
-            <span className="mt-8 text-[26px] font-semibold tracking-[0.02em]">批量发送</span>
-            <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73]">使用固定话术，一键发送至多位候选人。</span>
-            <span className="mt-9 flex h-12 w-12 items-center justify-center rounded-full bg-white/85 text-[#1d1d1f] shadow-[0_8px_22px_rgba(60,64,90,.10),inset_0_1px_0_#fff] transition-transform group-hover:translate-x-0.5" aria-hidden>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 12h15m-6-7 7 7-7 7" /></svg>
-            </span>
-          </Link>
-
-          <Link href="/ai-send" className="glass home-card group flex min-h-[300px] flex-col items-center justify-center rounded-[36px] px-8 py-12" aria-label="智能生成并发送">
-            <span className="glass-soft flex h-[76px] w-[76px] items-center justify-center rounded-[24px] text-[#5b6478]">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2.5c.7 5.2 2.3 7.6 9.5 9.5-7.2 1.9-8.8 4.3-9.5 9.5-.7-5.2-2.3-7.6-9.5-9.5C9.7 10.1 11.3 7.7 12 2.5Z" opacity=".85" />
-              </svg>
-            </span>
-            <span className="mt-8 text-[26px] font-semibold tracking-[0.02em]">智能生成并发送</span>
-            <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73]">基于 JD / 简历，生成个性化邮件并发送。</span>
-            <span className="mt-9 flex h-12 w-12 items-center justify-center rounded-full bg-white/85 text-[#1d1d1f] shadow-[0_8px_22px_rgba(60,64,90,.10),inset_0_1px_0_#fff] transition-transform group-hover:translate-x-0.5" aria-hidden>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 12h15m-6-7 7 7-7 7" /></svg>
-            </span>
-          </Link>
+      <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-[8vh] text-center">
+        <h1 className="text-[38px] font-semibold sm:text-[52px]">Hello, {name}</h1>
+        <p className="mt-4 text-[16px] text-[#6e6e73] sm:text-[18px]">让生命得以绽放。今天想找什么样的人才？</p>
+        <div className="mt-14 grid w-full max-w-[980px] grid-cols-1 gap-6 md:grid-cols-3">
+          {ENTRIES.map((e) => (
+            <Link key={e.href} href={e.href} aria-label={e.title}
+              className="glass home-card group flex min-h-[240px] flex-col items-center justify-center rounded-[36px] px-8 py-10">
+              <span className="glass-soft flex h-[68px] w-[68px] items-center justify-center rounded-[22px] text-[28px]" aria-hidden>{e.icon}</span>
+              <span className="mt-7 text-[24px] font-semibold">{e.title}</span>
+              <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73]">{e.desc}</span>
+              <span className="mt-7 flex h-11 w-11 items-center justify-center rounded-full bg-white/85 shadow transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
+            </Link>
+          ))}
         </div>
-
-        <Link href="/email-accounts" className="glass-soft mt-14 flex items-center gap-2.5 rounded-full px-12 py-4 text-[16px] font-semibold">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-            <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
-          </svg>
-          连接邮箱
-        </Link>
-        <p className="mt-4 text-[14px] text-[#8a8a92]">支持 Outlook、Gmail 及主流邮箱平台</p>
+        <div className="glass-soft mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 rounded-full px-10 py-4 text-[15px]">
+          <span><strong>{count ?? "—"}</strong> <span className="text-[#6e6e73]">候选人</span></span>
+          <span><strong>{email.status === "connected" ? "已连接" : "未连接"}</strong> <span className="text-[#6e6e73]">发件邮箱</span></span>
+          <Link href="/ai-send" className="font-semibold">AI 起草邮件 →</Link>
+          <Link href="/email-accounts" className="font-semibold">连接邮箱 →</Link>
+        </div>
       </section>
     </main>
   );

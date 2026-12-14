@@ -1,0 +1,59 @@
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth/session";
+import { supabaseAdmin } from "@/lib/db/supabase";
+import { writeAudit } from "@/lib/audit";
+import { ApiError, fail, ok } from "@/lib/utils/api";
+import { generateInitialPassword, isValidUsername, normalizeUsername, usernameToAuthEmail } from "@/lib/v2/accounts";
+import { ensureLinkOrganizationId } from "@/lib/v2/org";
+
+export const runtime = "nodejs";
+
+const schema = z.object({
+  username: z.string().min(3).max(32),
+  displayName: z.string().min(1).max(60),
+  role: z.enum(["ADMIN", "USER"]).default("USER"),
+});
+
+/**
+ * Admin creates a username account (V2). Random initial password is
+ * returned ONCE in this response for the admin to hand over; it is
+ * never stored in plaintext, logged, audited, or emailed. First login
+ * forces a password change.
+ */
+export async function POST(request: Request) {
+  try {
+    const adminUser = await requireAdmin();
+    const parsed = schema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) throw new ApiError(400, "VALIDATION_ERROR", "请检查用户名与显示名");
+    const username = normalizeUsername(parsed.data.username);
+    if (!isValidUsername(username))
+      throw new ApiError(400, "INVALID_USERNAME", "用户名须以字母开头，3-32 位小写字母/数字/._-");
+    const admin = supabaseAdmin();
+    const organizationId = await ensureLinkOrganizationId();
+    const { data: existing } = await admin.from("profiles").select("id").ilike("username", username).maybeSingle();
+    if (existing) throw new ApiError(409, "USERNAME_TAKEN", "该用户名已被使用（全平台唯一）");
+    const initialPassword = generateInitialPassword();
+    const authEmail = usernameToAuthEmail(username);
+    const { data, error } = await admin.auth.admin.createUser({
+      email: authEmail, password: initialPassword, email_confirm: true,
+      user_metadata: { username },
+    });
+    if (error || !data.user) throw new ApiError(400, "CREATE_FAILED", "创建账号失败，用户名可能已被使用");
+    const { error: profileError } = await admin.from("profiles").insert({
+      id: data.user.id, email: authEmail, username,
+      display_name: parsed.data.displayName.trim(),
+      role: parsed.data.role, status: "ACTIVE",
+      must_change_password: true, organization_id: organizationId,
+    });
+    if (profileError) {
+      await admin.auth.admin.deleteUser(data.user.id).catch(() => {});
+      throw new ApiError(500, "CREATE_FAILED", "创建用户资料失败（迁移 0007 是否已执行？）");
+    }
+    await admin.from("organization_members").insert({
+      organization_id: organizationId, user_id: data.user.id,
+      role: parsed.data.role === "ADMIN" ? "ADMIN" : "MEMBER",
+    });
+    await writeAudit(adminUser.id, "V2_ACCOUNT_CREATED", "profile", data.user.id, { username, role: parsed.data.role });
+    return ok({ id: data.user.id, username, displayName: parsed.data.displayName, initialPassword }, 201);
+  } catch (error) { return fail(error); }
+}
