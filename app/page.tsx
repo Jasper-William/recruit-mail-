@@ -22,7 +22,7 @@ async function candidateCount(userId: string): Promise<number | null> {
 const ENTRIES = [
   { href: "/talent", title: "AI 寻访", desc: "按 JD 智能寻访，或指定候选人 / 关键词搜索。", icon: "✦" },
   { href: "/candidates", title: "候选人库", desc: "手动添加、导入联系人，统一管理候选人。", icon: "◎" },
-  { href: "/bulk-send", title: "邮件触达", desc: "批量发送固定话术，或 AI 起草后人工发送。", icon: "✉" },
+  { href: "/mail", title: "邮件触达", desc: "批量发送固定话术，或 AI 起草后人工发送。", icon: "✉" },
 ];
 
 export default async function HomePage() {

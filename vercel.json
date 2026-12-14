@@ -5,6 +5,10 @@
     {
       "path": "/api/internal/process-queue",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/internal/cleanup-cvs",
+      "schedule": "30 3 * * *"
     }
   ],
   "regions": [

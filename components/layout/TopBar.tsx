@@ -29,7 +29,7 @@ export function TopBar({ emailStatus, emailLabel, userInitial = "M", userEmail, 
         <Link className="flex h-9 items-center justify-center rounded-full px-4 leading-none hover:bg-white/70" href="/">工作台</Link>
         <Link className="flex h-9 items-center justify-center rounded-full px-4 leading-none hover:bg-white/70" href="/talent">AI 寻访</Link>
         <Link className="flex h-9 items-center justify-center rounded-full px-4 leading-none hover:bg-white/70" href="/candidates">候选人库</Link>
-        <Link className="flex h-9 items-center justify-center rounded-full px-4 leading-none hover:bg-white/70" href="/bulk-send">邮件触达</Link>
+        <Link className="flex h-9 items-center justify-center rounded-full px-4 leading-none hover:bg-white/70" href="/mail">邮件触达</Link>
       </nav>
       <div className="ml-auto flex items-center gap-2.5 sm:gap-5">
         <Link

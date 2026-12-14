@@ -291,3 +291,10 @@ Nothing in this round is VERIFIED on Preview yet.
 ## 2026-12-14 V2.0.1 第一阶段
 
 - 组织/用户名账号/强制改密、Dashboard 三入口、候选人库、Exa PoC 接口、ClamAV Worker 接口与骨架、迁移 0007（未执行生产）。详见 docs/V2_0_1_PHASE1.md。状态 IMPLEMENTED + TESTED，未推送未上线。
+
+## 2026-12-14 V2.0.1 第二阶段 CV Discovery + 邮件枢纽
+
+- 迁移 0008（未执行）：talent_searches/talent_search_results（来源 Gate）/candidate_cvs（扫描状态机、30 天到期）、私有 bucket candidate-cvs、组织隔离 RLS。
+- Gate（https PDF/DOCX 直链 ALLOWED、网页/未知 REVIEW 人工确认、登录墙/内网/IP BLOCKED）、魔数校验、SSRF 防护抓取（逐跳 DNS 私网拦截、10MB、超时）、私有存储 + ClamAV 扫描状态、未配置如实 NOT_CONFIGURED 不可下载、签名 URL 下载（仅 CLEAN）、30 天清理 cron、一键建档防重复、搜索历史。
+- 邮件触达枢纽 /mail：批量发送与 AI 生成邮件（点对点）双卡并列，顶栏与 Dashboard 改链 /mail。
+- 详见 docs/V2_0_1_PHASE2.md。lint/typecheck PASS，单元 20 文件/141 测试 PASS，build PASS，E2E 9/9；/mail 1440 截图目视确认。状态 IMPLEMENTED + TESTED，未推送未上线；真实 Supabase/Storage/ClamAV/Exa 未验证。

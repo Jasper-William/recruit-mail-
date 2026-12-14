@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("SEC-01 unauthenticated business pages redirect to login", async ({ page }) => {
-  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit", "/admin/settings", "/admin/suppression", "/admin/announcements", "/admin/invites", "/admin/queue", "/admin/exports", "/candidates", "/talent"]) {
+  for (const path of ["/", "/bulk-send", "/ai-send", "/email-accounts", "/history", "/admin", "/admin/users", "/admin/history", "/admin/audit", "/admin/settings", "/admin/suppression", "/admin/announcements", "/admin/invites", "/admin/queue", "/admin/exports", "/candidates", "/talent", "/mail"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }
@@ -26,6 +26,10 @@ test("authenticated business pages render inside the protected shell", async ({ 
   await page.getByRole("button", { name: "登录" }).click();
   await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
   await page.getByRole("link", { name: "邮件触达" }).last().click();
+  await expect(page.getByRole("heading", { name: "邮件触达" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "批量发送" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "AI 生成邮件（点对点）" })).toBeVisible();
+  await page.getByRole("link", { name: "批量发送" }).click();
   await expect(page.getByRole("heading", { name: "批量发送" })).toBeVisible();
   await expect(page.getByText("未连接邮箱")).toBeVisible();
 });
@@ -105,4 +109,9 @@ test("v2 candidates and talent pages render", async ({ page }) => {
   await page.goto("/talent");
   await expect(page.getByRole("heading", { name: "AI 寻访" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "JD 智能寻访" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "搜索历史" })).toBeVisible();
+  await page.goto("/mail");
+  await expect(page.getByRole("heading", { name: "邮件触达" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "AI 生成邮件（点对点）" })).toBeVisible();
+  await expect(page.getByText("手动发送")).toBeVisible();
 });
