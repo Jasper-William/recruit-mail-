@@ -59,7 +59,7 @@ export function SettingsClient(p: Props) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt="我的头像" className="h-20 w-20 rounded-full object-cover" />
           ) : (
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#e9ebf0] text-[30px] font-semibold text-[#3a3a3f]" aria-label="默认头像">{initial}</span>
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#e9ebf0] dark:bg-white/15 text-[30px] font-semibold text-[#3a3a3f] dark:text-[#e8e8ec]" aria-label="默认头像">{initial}</span>
           )}
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-primary" disabled={busy} onClick={() => fileRef.current?.click()}>上传头像</button>
@@ -69,7 +69,7 @@ export function SettingsClient(p: Props) {
               onChange={(e) => onFile(e.target.files?.[0])} />
           </div>
         </div>
-        <p className="mt-3 text-[13px] text-[#6e6e73]">支持 PNG、JPG、WebP，不超过 512KB。头像会同步显示在顶栏。</p>
+        <p className="mt-3 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">支持 PNG、JPG、WebP，不超过 512KB。头像会同步显示在顶栏。</p>
         <label className="mt-6 block text-[14px] font-medium" htmlFor="display-name">显示名字</label>
         <div className="mt-2 flex gap-2">
           <input id="display-name" className="field flex-1" value={name} maxLength={40}
@@ -82,10 +82,10 @@ export function SettingsClient(p: Props) {
       <section className="glass rounded-[28px] p-6 sm:p-8" aria-label="账号信息">
         <h2 className="text-[19px] font-semibold">账号信息</h2>
         <dl className="mt-4 space-y-3 text-[15px]">
-          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73]">用户名</dt><dd className="font-medium">{p.username}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73]">角色</dt><dd className="font-medium">{p.role}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73]">所属公司</dt><dd className="font-medium">{p.organization}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73]">发件邮箱</dt>
+          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">用户名</dt><dd className="font-medium">{p.username}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">角色</dt><dd className="font-medium">{p.role}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">所属公司</dt><dd className="font-medium">{p.organization}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">发件邮箱</dt>
             <dd className="text-right font-medium">{p.emailAccounts.length
               ? p.emailAccounts.map((a) => `${a.email}（${a.status === "CONNECTED" ? "已连接" : "需重新授权"}${a.isDefault ? " · 默认" : ""}）`).join("、")
               : "未连接"}</dd></div>

@@ -47,28 +47,28 @@ export default async function HomePage() {
           {announcements.map((a) => (
             <div key={a.id} className="glass rounded-[24px] px-6 py-4 text-left" role="status">
               <p className="text-[15px] font-semibold">{a.title}</p>
-              <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-[#6e6e73]">{a.body}</p>
+              <p className="mt-1 whitespace-pre-wrap text-[14px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">{a.body}</p>
             </div>
           ))}
         </div>
       )}
       <section className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 pb-24 pt-[8vh] text-center">
         <h1 className="text-[38px] font-semibold sm:text-[52px]">Hello, {name}</h1>
-        <p className="mt-4 text-[16px] text-[#6e6e73] sm:text-[18px]">让生命得以绽放。今天想找什么样的人才？</p>
+        <p className="mt-4 text-[16px] text-[#6e6e73] dark:text-[#b8b8c0] sm:text-[18px]">让生命得以绽放。今天想找什么样的人才？</p>
         <div className="mt-14 grid w-full max-w-[980px] grid-cols-1 gap-6 md:grid-cols-3">
           {ENTRIES.map((e) => (
             <Link key={e.href} href={e.href} aria-label={e.title}
               className="glass home-card group flex min-h-[240px] flex-col items-center justify-center rounded-[36px] px-8 py-10">
               <span className="glass-soft flex h-[68px] w-[68px] items-center justify-center rounded-[22px] text-[28px]" aria-hidden>{e.icon}</span>
               <span className="mt-7 text-[24px] font-semibold">{e.title}</span>
-              <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73]">{e.desc}</span>
-              <span className="mt-7 flex h-11 w-11 items-center justify-center rounded-full bg-white/85 shadow transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
+              <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">{e.desc}</span>
+              <span className="mt-7 flex h-11 w-11 items-center justify-center rounded-full bg-white/85 dark:bg-white/15 shadow transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
             </Link>
           ))}
         </div>
         <div className="glass-soft mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 rounded-full px-10 py-4 text-[15px]">
-          <span><strong>{count ?? "—"}</strong> <span className="text-[#6e6e73]">候选人</span></span>
-          <span><strong>{email.status === "connected" ? "已连接" : "未连接"}</strong> <span className="text-[#6e6e73]">发件邮箱</span></span>
+          <span><strong>{count ?? "—"}</strong> <span className="text-[#6e6e73] dark:text-[#b8b8c0]">候选人</span></span>
+          <span><strong>{email.status === "connected" ? "已连接" : "未连接"}</strong> <span className="text-[#6e6e73] dark:text-[#b8b8c0]">发件邮箱</span></span>
           <Link href="/ai-send" className="font-semibold">AI 起草邮件 →</Link>
           <Link href="/email-accounts" className="font-semibold">连接邮箱 →</Link>
         </div>

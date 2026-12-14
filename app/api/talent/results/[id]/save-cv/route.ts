@@ -55,6 +55,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       .select(CV_COLS)
       .eq("organization_id", orgId).eq("candidate_id", candidateId)
       .eq("source_url", result.url).eq("scan_status", "CLEAN")
+      .gt("expires_at", new Date().toISOString()).not("storage_path", "is", null)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (existing) return ok({ cv: existing, created: false, message: "该 CV 已保存且扫描通过" });
 

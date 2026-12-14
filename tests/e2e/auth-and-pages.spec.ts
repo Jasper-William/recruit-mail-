@@ -130,3 +130,35 @@ test("personal settings page renders profile, account and password sections", as
   await expect(page.getByRole("heading", { name: "修改密码" })).toBeVisible();
   await expect(page.getByLabel("显示名字")).toHaveValue("Admin");
 });
+
+test("phase5 dark scheme renders readable dashboard", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("admin@example.com");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
+  const colors = await page.evaluate(() => {
+    const cs = getComputedStyle(document.body);
+    return { color: cs.color, scheme: cs.colorScheme };
+  });
+  expect(colors.color).toBe("rgb(245, 245, 247)");
+  expect(colors.scheme).toContain("dark");
+});
+
+test("phase5 mobile nav visible and user menu closes with Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("admin@example.com");
+  await page.getByLabel("密码").fill("test-password-123");
+  await page.getByRole("button", { name: "登录" }).click();
+  await expect(page.getByRole("heading", { name: /Hello,/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "主导航" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "用户菜单" }).click();
+  await expect(page.getByRole("menuitem", { name: "个人设置" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menuitem", { name: "个人设置" })).toHaveCount(0);
+});

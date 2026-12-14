@@ -16,8 +16,8 @@ interface HistoryItem {
 
 const GATE_STYLE: Record<GateStatus, string> = {
   ALLOWED: "bg-emerald-100/80 text-emerald-800",
-  REVIEW: "bg-amber-100/80 text-amber-800",
-  BLOCKED: "bg-red-100/80 text-red-800",
+  REVIEW: "bg-amber-100/80 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200",
+  BLOCKED: "bg-red-100/80 text-red-800 dark:bg-red-400/15 dark:text-red-200",
 };
 
 export function TalentClient() {
@@ -123,17 +123,17 @@ export function TalentClient() {
             className={mode === "KEYWORD" ? "btn-primary" : "btn-ghost"}>指定候选人 / 关键词</button>
         </div>
         {mode === "JD" ? (
-          <textarea className="field mt-6 min-h-[180px]" placeholder="粘贴职位描述（JD）…" value={jdText} onChange={(e) => setJdText(e.target.value)} />
+          <textarea className="field mt-6 min-h-[180px]" placeholder="粘贴职位描述（JD）…" aria-label="职位描述（JD）" value={jdText} onChange={(e) => setJdText(e.target.value)} />
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <input className="field" placeholder="候选人姓名（可选）" value={candidateName} onChange={(e) => setCandidateName(e.target.value)} />
-            <input className="field" placeholder="关键词，如 具身智能 算法 北京" value={keywords} onChange={(e) => setKeywords(e.target.value)} />
+            <input className="field" placeholder="候选人姓名（可选）" aria-label="候选人姓名（可选）" value={candidateName} onChange={(e) => setCandidateName(e.target.value)} />
+            <input className="field" placeholder="关键词，如 具身智能 算法 北京" aria-label="搜索关键词" value={keywords} onChange={(e) => setKeywords(e.target.value)} />
           </div>
         )}
         <button className="btn-primary mt-6" type="button" onClick={search} disabled={loading}>
           {loading ? "搜索中…" : "开始寻访"}
         </button>
-        <p className="mt-4 text-[13px] text-[#6e6e73]">
+        <p className="mt-4 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
           搜索由 Exa 提供（PoC），结果会保存到搜索历史并标注来源可信度。
           登录墙平台不抓取；原始 CV 仅保存 PDF/DOCX，扫描通过后才可下载，30 天自动删除。
         </p>
@@ -144,18 +144,18 @@ export function TalentClient() {
           <h2 className="text-[20px] font-semibold">搜索结果（{results.length}）</h2>
           <ul className="mt-5 space-y-6">
             {results.map((r) => (
-              <li key={r.id} className="border-b border-white/60 pb-6 last:border-0 last:pb-0">
+              <li key={r.id} className="border-b border-white/60 dark:border-white/10 pb-6 last:border-0 last:pb-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <a href={r.url} target="_blank" rel="noreferrer" className="font-semibold hover:underline">{r.title}</a>
                   <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${GATE_STYLE[r.gateStatus]}`}>
                     {gateLabel(r.gateStatus)}
                   </span>
                   {r.fileType !== "UNKNOWN" && (
-                    <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[12px] font-medium text-[#6e6e73]">{r.fileType}</span>
+                    <span className="rounded-full bg-white/70 dark:bg-white/10 px-2.5 py-0.5 text-[12px] font-medium text-[#6e6e73] dark:text-[#b8b8c0]">{r.fileType}</span>
                   )}
                 </div>
-                <p className="mt-1 break-all text-[13px] text-[#6e6e73]">{r.url}</p>
-                <p className="mt-1 text-[13px] text-[#6e6e73]">{r.gateReason}</p>
+                <p className="mt-1 break-all text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">{r.url}</p>
+                <p className="mt-1 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">{r.gateReason}</p>
                 {r.snippet && <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed">{r.snippet}</p>}
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   {!r.candidateId && (
@@ -178,7 +178,7 @@ export function TalentClient() {
                     {busy[r.id] === "cv" ? "保存中…" : "保存 CV"}
                   </button>
                   {!r.candidateId && r.gateStatus !== "BLOCKED" && (
-                    <span className="text-[13px] text-[#6e6e73]">先建档，再保存 CV</span>
+                    <span className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">先建档，再保存 CV</span>
                   )}
                 </div>
                 {messages[r.id] && <p className="mt-3 text-[14px] font-medium" role="status">{messages[r.id]}</p>}
@@ -189,23 +189,23 @@ export function TalentClient() {
       )}
       <section className="glass rounded-[32px] p-7">
         <h2 className="text-[20px] font-semibold">搜索历史</h2>
-        {historyNote && <p className="mt-3 text-[14px] text-[#6e6e73]">{historyNote}</p>}
+        {historyNote && <p className="mt-3 text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">{historyNote}</p>}
         {!historyNote && history.length === 0 && (
-          <p className="mt-3 text-[14px] text-[#6e6e73]">暂无搜索记录。完成一次寻访后会显示在这里。</p>
+          <p className="mt-3 text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">暂无搜索记录。完成一次寻访后会显示在这里。</p>
         )}
         {history.length > 0 && (
           <ul className="mt-4 space-y-3">
             {history.map((h) => (
-              <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/60 pb-3 last:border-0">
+              <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/60 dark:border-white/10 pb-3 last:border-0">
                 <div className="min-w-0">
-                  <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[12px] font-semibold">
+                  <span className="rounded-full bg-white/70 dark:bg-white/10 px-2.5 py-0.5 text-[12px] font-semibold">
                     {h.mode === "JD" ? "JD 寻访" : "关键词"}
                   </span>
                   <span className="ml-2 text-[14px]">
                     {[h.candidate_name, h.keywords].filter(Boolean).join(" · ") || h.query_text.slice(0, 60)}
                   </span>
                 </div>
-                <span className="text-[13px] text-[#6e6e73]">
+                <span className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
                   {h.result_count} 条 · {new Date(h.created_at).toLocaleString("zh-CN")}
                 </span>
               </li>

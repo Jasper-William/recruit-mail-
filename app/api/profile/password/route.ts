@@ -5,6 +5,7 @@ import { supabaseServer } from "@/lib/db/supabase";
 import { writeAudit } from "@/lib/audit";
 import { env } from "@/lib/utils/env";
 import { ApiError, fail, ok } from "@/lib/utils/api";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -16,6 +17,8 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     const user = await requireUser();
+    if (!checkRateLimit(`profile-password:${user.id}`, 5, 15 * 60 * 1000))
+      throw new ApiError(429, "RATE_LIMITED", "尝试过于频繁，请 15 分钟后再试");
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new ApiError(400, "VALIDATION_ERROR", "新密码至少 10 位");
     if (parsed.data.currentPassword === parsed.data.newPassword)

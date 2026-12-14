@@ -31,7 +31,7 @@ export function ChangePasswordForm() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 object-contain" />
           <h1 className="mt-5 text-[26px] font-semibold">设置新密码</h1>
-          <p className="mt-2 text-[15px] text-[#6e6e73]">首次登录，请修改管理员给您的初始密码。</p>
+          <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">首次登录，请修改管理员给您的初始密码。</p>
         </div>
         <form onSubmit={onSubmit} className="mt-9 space-y-4">
           <label className="block text-[14px] font-medium">新密码

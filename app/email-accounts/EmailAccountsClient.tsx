@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { providerLabel } from "@/lib/email/labels";
 import { useSearchParams } from "next/navigation";
 import { Notice } from "@/components/layout/Notice";
 import { apiFetch, type EmailAccount } from "@/components/ui/client-api";
@@ -59,7 +60,7 @@ function EmailAccountsInner() {
   }
 
   const statusText = (a: EmailAccount) =>
-    a.connection_status === "CONNECTED" ? "已连接" : a.connection_status === "REAUTH_REQUIRED" ? "授权失效，需重新连接" : a.connection_status;
+    a.connection_status === "CONNECTED" ? "已连接" : a.connection_status === "REAUTH_REQUIRED" ? "授权失效，需重新连接" : "连接异常";
 
   return (
     <>
@@ -71,10 +72,10 @@ function EmailAccountsInner() {
           <div className="glass space-y-4 rounded-[36px] px-7 py-8 sm:px-10">
             <h2 className="text-[19px] font-semibold">已连接的邮箱</h2>
             {accounts.map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white/55 px-5 py-4">
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white/55 dark:bg-white/10 px-5 py-4">
                 <div>
-                  <p className="font-semibold">{a.email_address}{a.is_default && <span className="ml-2 rounded-full bg-[#1d1d1f] px-2.5 py-0.5 text-[12px] text-white">默认</span>}</p>
-                  <p className="mt-1 text-[14px] text-[#6e6e73]">{a.provider} · {statusText(a)}{a.last_verified_at ? ` · 最近验证 ${new Date(a.last_verified_at).toLocaleString("zh-CN")}` : ""}</p>
+                  <p className="font-semibold">{a.email_address}{a.is_default && <span className="ml-2 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] px-2.5 py-0.5 text-[12px] text-white">默认</span>}</p>
+                  <p className="mt-1 text-[14px] text-[#6e6e73] dark:text-[#b8b8c0]">{providerLabel(a.provider)} · {statusText(a)}{a.last_verified_at ? ` · 最近验证 ${new Date(a.last_verified_at).toLocaleString("zh-CN")}` : ""}</p>
                 </div>
                 <div className="flex gap-2">
                   {!a.is_default && a.connection_status === "CONNECTED" && (
@@ -90,24 +91,24 @@ function EmailAccountsInner() {
         <div className="grid gap-6 md:grid-cols-2">
           <div className="glass rounded-[36px] px-8 py-9">
             <h2 className="text-[20px] font-semibold">Outlook / Microsoft 365</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73]">通过 Microsoft 官方授权连接，仅申请发送邮件所需的最小权限。</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">通过 Microsoft 官方授权连接，仅申请发送邮件所需的最小权限。</p>
             <button className="btn-primary mt-6" type="button" onClick={() => { setNotice(""); setError("功能正在开发中..."); }}>连接 Outlook</button>
           </div>
           <div className="glass rounded-[36px] px-8 py-9">
             <h2 className="text-[20px] font-semibold">Gmail / Google Workspace</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73]">通过 Google 官方授权连接，仅申请发送邮件权限，不读取你的收件箱。</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">通过 Google 官方授权连接，仅申请发送邮件权限，不读取你的收件箱。</p>
             <button className="btn-primary mt-6" type="button" onClick={() => startOAuth("google")}>连接 Gmail</button>
           </div>
         </div>
 
         <div className="glass rounded-[36px] px-7 py-9 sm:px-10">
           <h2 className="text-[20px] font-semibold">其他 SMTP 邮箱</h2>
-          <p className="mt-2 text-[15px] text-[#6e6e73]">请使用邮箱服务商提供的应用密码。系统会先测试连接，成功后才加密保存。</p>
+          <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">请使用邮箱服务商提供的应用密码。系统会先测试连接，成功后才加密保存。</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <label className="block text-[15px] font-semibold">邮箱地址
               <input className="field mt-2" type="email" value={smtp.emailAddress} onChange={(e) => setSmtp({ ...smtp, emailAddress: e.target.value })} />
             </label>
-            <label className="block text-[15px] font-semibold">SMTP Host
+            <label className="block text-[15px] font-semibold">SMTP 服务器
               <input className="field mt-2" value={smtp.host} onChange={(e) => setSmtp({ ...smtp, host: e.target.value })} placeholder="smtp.example.com" />
             </label>
             <label className="block text-[15px] font-semibold">端口

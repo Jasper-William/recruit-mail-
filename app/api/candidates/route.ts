@@ -17,7 +17,9 @@ export async function GET(request: Request) {
     const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 80);
     let query = supabaseAdmin().from("candidates").select(COLS)
       .eq("organization_id", orgId).order("created_at", { ascending: false }).limit(200);
-    if (q) query = query.or(`full_name.ilike.%${q.replace(/[%_]/g, "")}%,email.ilike.%${q.replace(/[%_]/g, "")}%`);
+    // Strip PostgREST filter metacharacters so q cannot widen the .or().
+    const safeQ = q?.replace(/[%_,()*\\"]/g, "");
+    if (safeQ) query = query.or(`full_name.ilike.%${safeQ}%,email.ilike.%${safeQ}%`);
     const { data, error } = await query;
     if (error) throw new ApiError(503, "V2_NOT_READY", "候选人库尚未就绪（迁移 0007 未执行）");
     return ok(data ?? []);

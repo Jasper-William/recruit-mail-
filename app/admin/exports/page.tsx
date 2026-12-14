@@ -23,7 +23,7 @@ export default async function AdminExportsPage() {
             {EXPORT_KINDS.map((kind) => (
               <div key={kind} className="glass-soft rounded-3xl px-5 py-5">
                 <h2 className="text-[16px] font-semibold">{EXPORT_LABELS[kind]}</h2>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#6e6e73]">
+                <p className="mt-2 text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">
                   {DESCRIPTIONS[kind]}
                 </p>
                 <a
@@ -35,7 +35,7 @@ export default async function AdminExportsPage() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[13px] text-[#6e6e73]">
+          <p className="mt-5 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
             CSV 可直接用 Excel 打开。导出不含邮件正文、密码与任何凭证；每次导出都会写入审计日志。
           </p>
         </section>

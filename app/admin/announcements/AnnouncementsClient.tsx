@@ -71,9 +71,9 @@ export function AnnouncementsClient() {
       <div className="glass space-y-4 rounded-[36px] px-7 py-8 sm:px-10">
         <h2 className="text-[19px] font-semibold">发布公告</h2>
         <input className="field" value={title} onChange={(e) => setTitle(e.target.value)}
-          placeholder="公告标题" maxLength={120} />
+          placeholder="公告标题" aria-label="公告标题" maxLength={120} />
         <textarea className="field min-h-[100px]" value={body}
-          onChange={(e) => setBody(e.target.value)} placeholder="公告内容" maxLength={2000} />
+          onChange={(e) => setBody(e.target.value)} placeholder="公告内容" aria-label="公告内容" maxLength={2000} />
         <button className="btn-primary" type="button"
           disabled={busy || !title.trim() || !body.trim()} onClick={publish}>
           {busy ? "发布中…" : "发布公告"}
@@ -81,13 +81,13 @@ export function AnnouncementsClient() {
       </div>
       <div className="glass space-y-4 rounded-[36px] px-7 py-8 sm:px-10">
         <h2 className="text-[19px] font-semibold">全部公告</h2>
-        {items.length === 0 && <p className="text-[15px] text-[#6e6e73]">暂无公告。</p>}
+        {items.length === 0 && <p className="text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">暂无公告。</p>}
         {items.map((item) => (
-          <div key={item.id} className="rounded-3xl bg-white/55 px-5 py-4">
+          <div key={item.id} className="rounded-3xl bg-white/55 dark:bg-white/10 px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-semibold">
                 {item.title}
-                <span className="ml-2 rounded-full bg-[#1d1d1f] px-2.5 py-0.5 text-[12px] text-white">
+                <span className="ml-2 rounded-full bg-[#1d1d1f] dark:bg-[#f5f5f7] dark:text-[#1d1d1f] px-2.5 py-0.5 text-[12px] text-white">
                   {item.is_active ? "展示中" : "已停用"}
                 </span>
               </p>
@@ -100,8 +100,8 @@ export function AnnouncementsClient() {
                 </button>
               </div>
             </div>
-            <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-[#6e6e73]">{item.body}</p>
-            <p className="mt-2 text-[13px] text-[#8a8a92]">
+            <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">{item.body}</p>
+            <p className="mt-2 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">
               {new Date(item.created_at).toLocaleString("zh-CN")}
             </p>
           </div>

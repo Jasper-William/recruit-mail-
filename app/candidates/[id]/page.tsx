@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { candidateSourceLabel } from "@/lib/email/labels";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { requirePageUser } from "@/lib/auth/session";
@@ -40,10 +41,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <PageShell title={c.full_name} description={[c.current_title, c.current_company].filter(Boolean).join(" · ") || "候选人详情"}>
       <div className="glass rounded-[32px] p-7 text-left">
         <dl className="grid gap-4 text-[15px] sm:grid-cols-2">
-          <div><dt className="text-[#6e6e73]">邮箱</dt><dd className="mt-1 font-medium">{c.email || "—"}</dd></div>
-          <div><dt className="text-[#6e6e73]">电话</dt><dd className="mt-1 font-medium">{c.phone || "—"}</dd></div>
-          <div><dt className="text-[#6e6e73]">城市</dt><dd className="mt-1 font-medium">{c.location || "—"}</dd></div>
-          <div><dt className="text-[#6e6e73]">来源</dt><dd className="mt-1 font-medium">{c.source}</dd></div>
+          <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">邮箱</dt><dd className="mt-1 font-medium">{c.email || "—"}</dd></div>
+          <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">电话</dt><dd className="mt-1 font-medium">{c.phone || "—"}</dd></div>
+          <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">城市</dt><dd className="mt-1 font-medium">{c.location || "—"}</dd></div>
+          <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">来源</dt><dd className="mt-1 font-medium">{candidateSourceLabel(c.source)}</dd></div>
         </dl>
         {c.summary && <p className="mt-6 whitespace-pre-wrap leading-relaxed">{c.summary}</p>}
         <CandidateDetailClient id={c.id} status={c.status} email={c.email} />

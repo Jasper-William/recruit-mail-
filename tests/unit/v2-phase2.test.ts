@@ -196,7 +196,8 @@ describe("phase2 migration + wiring structure", () => {
     expect(migration).toContain("'NOT_CONFIGURED','QUARANTINED','EXPIRED','DELETED'");
     expect(migration).toContain("interval '30 days'");
     expect(migration).toContain("'candidate-cvs', 'candidate-cvs', false");
-    expect(migration).toContain("candidate_cvs_select_own_org");
+    // Phase 7: candidate_cvs must NOT be client-readable (storage_path).
+    expect(migration).not.toContain("create policy candidate_cvs_select_own_org");
     expect(migration).toContain("talent_search_results_select_own_org");
     expect(migration).not.toMatch(/drop table|delete from/i);
   });

@@ -5,7 +5,7 @@ import type { aiGenerateSchema } from "@/lib/validation/schemas";
 type AiInput = z.infer<typeof aiGenerateSchema>;
 
 export const aiOutputSchema = z.object({
-  subject: z.string().trim().min(1).max(300),
+  subject: z.string().transform((s) => s.replace(/[\r\n]+/g, " ").trim()).pipe(z.string().min(1).max(300)),
   body: z.string().trim().min(1).max(20000),
   language: z.string().max(20).optional().default("zh-CN"),
   notes: z.array(z.string().max(500)).max(10).optional().default([]),

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       throw new ApiError(400, "INVALID_USERNAME", "用户名须以字母开头，3-32 位小写字母/数字/._-");
     const admin = supabaseAdmin();
     const organizationId = await ensureLinkOrganizationId();
-    const { data: existing } = await admin.from("profiles").select("id").ilike("username", username).maybeSingle();
+    const { data: existing } = await admin.from("profiles").select("id").eq("username", username) // stored normalized; ilike would treat _ as wildcard.maybeSingle();
     if (existing) throw new ApiError(409, "USERNAME_TAKEN", "该用户名已被使用（全平台唯一）");
     const initialPassword = generateInitialPassword();
     const authEmail = usernameToAuthEmail(username);
@@ -49,10 +49,16 @@ export async function POST(request: Request) {
       await admin.auth.admin.deleteUser(data.user.id).catch(() => {});
       throw new ApiError(500, "CREATE_FAILED", "创建用户资料失败（迁移 0007 是否已执行？）");
     }
-    await admin.from("organization_members").insert({
+    const { error: memberError } = await admin.from("organization_members").insert({
       organization_id: organizationId, user_id: data.user.id,
       role: parsed.data.role === "ADMIN" ? "ADMIN" : "MEMBER",
     });
+    if (memberError) {
+      // No half-created account: an org-less user cannot use V2 features.
+      await admin.from("profiles").delete().eq("id", data.user.id);
+      await admin.auth.admin.deleteUser(data.user.id).catch(() => {});
+      throw new ApiError(500, "CREATE_FAILED", "加入公司组织失败，账号未创建，请重试");
+    }
     await writeAudit(adminUser.id, "V2_ACCOUNT_CREATED", "profile", data.user.id, { username, role: parsed.data.role });
     return ok({ id: data.user.id, username, displayName: parsed.data.displayName, initialPassword }, 201);
   } catch (error) { return fail(error); }

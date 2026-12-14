@@ -303,3 +303,18 @@ Nothing in this round is VERIFIED on Preview yet.
 - /settings 个人设置页（头像菜单「个人设置」入口）：自定义显示名字、头像上传/移除（PNG/JPG/WebP、魔数校验、≤512KB，存 profiles.avatar_url 数据 URL，顶栏与菜单同步显示）、修改密码（验旧密码）、查看用户名/角色/所属公司/发件邮箱状态。
 - API：PATCH /api/profile、POST|DELETE /api/profile/avatar、POST /api/profile/password，均 requireUser 会话身份，改名/改头像/改密码审计；迁移 0009 加法 avatar_url（未执行，头像保存前需先执行，API 未就绪时明确提示）。
 - 测试：lint/typecheck PASS，单元 21 文件/145 测试 PASS，build PASS，E2E 10/10（Supabase 测试替身）；settings 1440 截图目视确认。状态 IMPLEMENTED + TESTED，未推送未上线；真实 Supabase 头像保存/改密未验证。
+
+## 2026-12-14 Phase 0–4 全面检查 + Phase 5/6/7（IMPLEMENTED + TESTED，未推送未上线）
+- 全面检查（代码/测试/文档/路由/权限/迁移）：无 P0；P1 12 项修复
+  （SSRF 尾点绕过/IPv6 私网漏检/非 443 端口、SMTP 守卫统一强校验、
+  candidate_cvs RLS 泄露 storage_path 新增迁移 0010、勿扰 fail-closed、
+  过期 CLEAN CV 不复用、建号回滚、邮箱连接假成功、搜索过滤注入、
+  分页 NaN、改密限流、cron 常量时间比较、队列聚合优化）。
+- Phase 5 前端：全站中文标签清理、跟随系统明暗主题全站可读、
+  移动端主导航、aria-label/焦点/对比/alt 基础；62 张明/暗×390/768/1440
+  截图存 ~/workspace/your_files/v2-preview/phase5/，横向溢出全 0。
+- Phase 6 邮件回归：新增行为级 mock 测试（Gmail/Outlook 分类、DeepSeek
+  未配置/错误、队列不变量、隔离）；真实邮件验证状态不变，本轮未发真实邮件。
+- Phase 7 安全：RLS/Storage/SSRF/上传/队列/过期删除审查与矩阵测试。
+- 证据：lint/typecheck PASS，单元 25 文件/186 PASS，build PASS（75 路由），
+  E2E 12/12（测试替身）。详见 docs/V2_0_1_PHASE567.md（含 Phase 8 前置清单）。

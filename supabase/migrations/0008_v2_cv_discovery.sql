@@ -117,7 +117,7 @@ grant all on public.candidate_cvs to service_role;
 -- (service role) after authorization; no client write policies.
 grant select on public.talent_searches to authenticated;
 grant select on public.talent_search_results to authenticated;
-grant select on public.candidate_cvs to authenticated;
+-- candidate_cvs: NO authenticated select (storage_path must stay server-only).
 
 drop policy if exists talent_searches_select_own_org on public.talent_searches;
 create policy talent_searches_select_own_org on public.talent_searches
@@ -134,14 +134,5 @@ create policy talent_search_results_select_own_org on public.talent_search_resul
   using (exists (
     select 1 from public.organization_members m
     where m.organization_id = talent_search_results.organization_id
-      and m.user_id = auth.uid() and m.status = 'ACTIVE'
-  ));
-
-drop policy if exists candidate_cvs_select_own_org on public.candidate_cvs;
-create policy candidate_cvs_select_own_org on public.candidate_cvs
-  for select to authenticated
-  using (exists (
-    select 1 from public.organization_members m
-    where m.organization_id = candidate_cvs.organization_id
       and m.user_id = auth.uid() and m.status = 'ACTIVE'
   ));

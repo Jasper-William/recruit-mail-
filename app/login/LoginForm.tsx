@@ -34,7 +34,7 @@ export function LoginForm() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 flex-none object-contain" />
           <h1 className="mt-5 text-[26px] font-semibold">登录 Link-HR</h1>
-          <p className="mt-2 text-[15px] text-[#6e6e73]">使用管理员创建的用户名登录。</p>
+          <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">使用管理员创建的用户名登录。</p>
         </div>
         <form onSubmit={onSubmit} className="mt-9 space-y-4">
           <label className="block text-[14px] font-medium">用户名

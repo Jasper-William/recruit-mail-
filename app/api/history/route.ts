@@ -9,8 +9,8 @@ export async function GET(request: Request) {
   try {
     const user = await requireUser();
     const url = new URL(request.url);
-    const page = Math.max(1, Number(url.searchParams.get("page") || 1));
-    const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize") || 20)));
+    const page = Math.min(10000, Math.max(1, Math.floor(Number(url.searchParams.get("page"))) || 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(Number(url.searchParams.get("pageSize"))) || 20));
     const admin = supabaseAdmin();
     let query = admin
       .from("email_messages")

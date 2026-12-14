@@ -54,23 +54,23 @@ export function SetPasswordForm({ email }: { email: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 flex-none object-contain" />
           <p className="mt-4 text-[15px] font-semibold tracking-wide">Link-HR 邮件工作平台</p>
-          <p className="mt-2 text-[14px] font-medium text-[#42424a]">欢迎加入 Link-HR 工作台 V1.1！</p>
+          <p className="mt-2 text-[14px] font-medium text-[#42424a] dark:text-[#e8e8ec]">欢迎加入 Link-HR 工作台 V1.1！</p>
           <h1 className="mt-3 text-[26px] font-semibold leading-snug">你被邀请加入 Recruit Mail</h1>
-          <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-[#6e6e73]">
+          <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">
             Recruit Mail 是为招聘顾问准备的邮件工作台：用固定话术批量发送招聘邮件，
             或基于 JD / 简历由 AI 生成个性化草稿，审核后再由你亲自发送。
           </p>
-          <p className="mt-4 max-w-full break-all rounded-full bg-white/60 px-4 py-1.5 text-[14px] text-[#42424a]">
-            被邀请邮箱：<span className="font-semibold text-[#1d1d1f]">{email}</span>
+          <p className="mt-4 max-w-full break-all rounded-full bg-white/60 dark:bg-white/10 px-4 py-1.5 text-[14px] text-[#42424a] dark:text-[#e8e8ec]">
+            被邀请邮箱：<span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{email}</span>
           </p>
         </div>
 
         <ol className="mt-8 grid gap-3 text-left sm:grid-cols-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="rounded-3xl bg-white/55 px-4 py-4">
-              <p className="text-[13px] font-semibold text-[#8a8a92]">第 {i + 1} 步</p>
+            <li key={step.title} className="rounded-3xl bg-white/55 dark:bg-white/10 px-4 py-4">
+              <p className="text-[13px] font-semibold text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">第 {i + 1} 步</p>
               <p className="mt-1 text-[15px] font-semibold">{step.title}</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#6e6e73]">{step.text}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -87,7 +87,7 @@ export function SetPasswordForm({ email }: { email: string }) {
             <label className="block text-[14px] font-medium">确认密码
               <input className="field mt-2" type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="再次输入密码" />
             </label>
-            <p className="text-[13px] text-[#8a8a92]">密码至少 10 个字符，建议使用与其他网站不同的密码。设置完成后即可用邮箱和密码登录。</p>
+            <p className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">密码至少 10 个字符，建议使用与其他网站不同的密码。设置完成后即可用邮箱和密码登录。</p>
             {error && <Notice kind="error">{error}</Notice>}
             <button className="btn-primary w-full" type="submit" disabled={loading}>{loading ? "激活中…" : "接受邀请并激活账号"}</button>
           </form>

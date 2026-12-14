@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { providerLabel } from "@/lib/email/labels";
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "@/components/layout/Notice";
 import { apiFetch, newIdempotencyKey, type EmailAccount } from "@/components/ui/client-api";
@@ -108,11 +109,11 @@ export function AiSendClient() {
         {error && <Notice kind="error">{error}</Notice>}
         {notice && <Notice kind="success">{notice}</Notice>}
 
-        <div className="grid grid-cols-3 gap-2 rounded-full bg-white/50 p-1.5" role="tablist" aria-label="生成模式">
+        <div className="grid grid-cols-3 gap-2 rounded-full bg-white/50 dark:bg-white/10 p-1.5" role="tablist" aria-label="生成模式">
           {modes.map((m) => (
             <button key={m.value} type="button" role="tab" aria-selected={mode === m.value}
               onClick={() => setMode(m.value)}
-              className={`whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition sm:px-3 sm:text-[15px] ${mode === m.value ? "bg-[#1d1d1f] text-white" : "text-[#42424a] hover:bg-white/80"}`}>
+              className={`whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold transition sm:px-3 sm:text-[15px] ${mode === m.value ? "bg-[#1d1d1f] text-white dark:bg-[#f5f5f7] dark:text-[#1d1d1f]" : "text-[#42424a] dark:text-[#e8e8ec] hover:bg-white/80 dark:hover:bg-white/15"}`}>
               {m.label}
             </button>
           ))}
@@ -174,7 +175,7 @@ export function AiSendClient() {
         </button>
 
         {(subject || body) && (
-          <div className="space-y-5 rounded-3xl bg-white/55 px-6 py-6">
+          <div className="space-y-5 rounded-3xl bg-white/55 dark:bg-white/10 px-6 py-6">
             <p className="text-[17px] font-semibold">草稿（可编辑）</p>
             {notes.length > 0 && (
               <Notice kind="info">请人工核实：{notes.join("；")}</Notice>
@@ -187,13 +188,13 @@ export function AiSendClient() {
             </label>
             <label className="block text-[15px] font-semibold">发件邮箱
               {accounts.length === 0 ? (
-                <span className="mt-2 block text-[15px] font-normal text-[#6e6e73]">暂无可用邮箱。<Link className="font-semibold underline" href="/email-accounts">去连接邮箱</Link></span>
+                <span className="mt-2 block text-[15px] font-normal text-[#6e6e73] dark:text-[#b8b8c0]">暂无可用邮箱。<Link className="font-semibold underline" href="/email-accounts">去连接邮箱</Link></span>
               ) : (
                 <select className="field mt-2" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
                   <option value="">请选择发件邮箱</option>
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id} disabled={a.connection_status !== "CONNECTED"}>
-                      {a.email_address}（{a.provider}{a.connection_status !== "CONNECTED" ? " · 授权失效" : ""}）
+                      {a.email_address}（{providerLabel(a.provider)}{a.connection_status !== "CONNECTED" ? " · 授权失效" : ""}）
                     </option>
                   ))}
                 </select>

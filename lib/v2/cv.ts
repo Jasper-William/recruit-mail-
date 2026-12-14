@@ -46,24 +46,28 @@ function isIpLiteral(host: string): boolean {
   return h.includes(":"); // IPv6 literal
 }
 
-/** True for loopback/private/link-local/reserved addresses. Fail closed. */
-export function isPrivateOrReservedIp(ip: string): boolean {
-  const raw = ip.trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
-  if (raw.includes(":")) {
-    if (raw === "::1" || raw === "::") return true;
-    if (raw.startsWith("fe8") || raw.startsWith("fe9") ||
-        raw.startsWith("fea") || raw.startsWith("feb")) return true; // fe80::/10
-    if (raw.startsWith("fc") || raw.startsWith("fd")) return true; // fc00::/7
-    if (raw.startsWith("ff")) return true; // multicast
-    if (raw.startsWith("2001:db8")) return true; // documentation range
-    const mapped = raw.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
-    if (mapped) return isPrivateOrReservedIp(mapped[1]);
-    return false;
+/** Parse an IPv6 address into 8 hextets, or null if unparseable. */
+function parseIpv6(raw: string): number[] | null {
+  let addr = raw;
+  const v4 = addr.match(/^(.*:)(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) {
+    const o = v4[2].split(".").map(Number);
+    if (o.some((n) => n > 255)) return null;
+    addr = `${v4[1]}${((o[0] << 8) | o[1]).toString(16)}:${((o[2] << 8) | o[3]).toString(16)}`;
   }
-  const parts = raw.split(".").map(Number);
-  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255))
-    return true; // fail closed on anything unparseable
-  const [a, b] = parts;
+  const halves = addr.split("::");
+  if (halves.length > 2) return null;
+  const parse = (part: string) =>
+    part === "" ? [] : part.split(":").map((h) => (/^[0-9a-f]{1,4}$/.test(h) ? parseInt(h, 16) : NaN));
+  const left = parse(halves[0]);
+  const right = halves.length === 2 ? parse(halves[1]) : [];
+  if ([...left, ...right].some((n) => Number.isNaN(n))) return null;
+  if (halves.length === 1) return left.length === 8 ? left : null;
+  if (left.length + right.length > 7) return null;
+  return [...left, ...Array(8 - left.length - right.length).fill(0), ...right];
+}
+
+function isPrivateIpv4Parts(a: number, b: number): boolean {
   return (
     a === 0 || a === 10 || a === 127 ||
     (a === 100 && b >= 64 && b <= 127) || // CGNAT 100.64/10
@@ -74,6 +78,36 @@ export function isPrivateOrReservedIp(ip: string): boolean {
     (a === 198 && b === 51) || (a === 203 && b === 0) || // TEST-NET
     a >= 224 // multicast + reserved + broadcast
   );
+}
+
+/** True for loopback/private/link-local/reserved addresses. Fail closed. */
+export function isPrivateOrReservedIp(ip: string): boolean {
+  const raw = ip.trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
+  if (raw.includes(":")) {
+    const h = parseIpv6(raw);
+    if (!h) return true; // fail closed on anything unparseable
+    const embeddedV4 = () => isPrivateIpv4Parts(h[6] >> 8, h[6] & 0xff);
+    if (h.every((n) => n === 0)) return true; // :: unspecified
+    if (h.slice(0, 7).every((n) => n === 0) && h[7] === 1) return true; // ::1
+    // IPv4-mapped ::ffff:a.b.c.d (incl. hex form ::ffff:7f00:1)
+    if (h.slice(0, 5).every((n) => n === 0) && h[5] === 0xffff) return embeddedV4();
+    // NAT64 64:ff9b::/96 and 64:ff9b:1::/48 embed an IPv4 address
+    if (h[0] === 0x64 && h[1] === 0xff9b) return embeddedV4();
+    if (h[0] === 0x100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true; // 100::/64 discard
+    if (h[0] === 0x2001 && h[1] === 0) return true; // Teredo 2001::/32
+    if (h[0] === 0x2001 && h[1] === 0x2) return true; // benchmarking 2001:2::/48
+    if (h[0] === 0x2001 && h[1] === 0xdb8) return true; // documentation
+    if (h[0] === 0x2002) return isPrivateIpv4Parts(h[1] >> 8, h[1] & 0xff); // 6to4 embeds IPv4
+    if (h[0] === 0x5f00) return true; // SRv6 SIDs 5f00::/16
+    if ((h[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+    if ((h[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link local
+    if ((h[0] & 0xff00) === 0xff00) return true; // multicast
+    return false;
+  }
+  const parts = raw.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255))
+    return true; // fail closed on anything unparseable
+  return isPrivateIpv4Parts(parts[0], parts[1]);
 }
 
 export function fileTypeFromPath(pathname: string): CvFileType {
@@ -99,7 +133,8 @@ export function evaluateSourceGate(rawUrl: string): SourceGate {
   } catch {
     return { status: "BLOCKED", reason: "链接无效，无法保存 CV", domain: "", fileType: "UNKNOWN" };
   }
-  const domain = url.hostname.toLowerCase();
+  // Trailing dots (linkedin.com.) must not bypass domain checks.
+  const domain = url.hostname.toLowerCase().replace(/\.+$/, "");
   const fileType = fileTypeFromPath(url.pathname);
   const blocked = (reason: string): SourceGate => ({ status: "BLOCKED", reason, domain, fileType });
 
@@ -107,9 +142,13 @@ export function evaluateSourceGate(rawUrl: string): SourceGate {
     return blocked("仅允许 https 来源，已拦截非加密链接");
   if (url.username || url.password)
     return blocked("链接包含账号信息，已拦截");
+  if (url.port && url.port !== "443")
+    return blocked("仅允许标准 https 端口，已拦截非标准端口链接");
   if (!domain || domain === "localhost" ||
       domain.endsWith(".local") || domain.endsWith(".internal") ||
-      domain.endsWith(".lan") || !domain.includes("."))
+      domain.endsWith(".lan") || domain.endsWith(".home.arpa") ||
+      domain.endsWith(".onion") || domain.endsWith(".invalid") ||
+      domain.endsWith(".test") || !domain.includes("."))
     return blocked("内网或本机地址，已拦截");
   if (isIpLiteral(domain))
     return blocked("不允许通过 IP 地址直连抓取，已拦截");

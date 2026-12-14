@@ -16,12 +16,12 @@ export default function Page() {
           className="glass home-card group flex min-h-[280px] flex-col rounded-[36px] px-8 py-10">
           <span className="glass-soft flex h-[68px] w-[68px] items-center justify-center rounded-[22px] text-[28px]" aria-hidden>✉</span>
           <span className="mt-7 text-[26px] font-semibold">批量发送</span>
-          <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73]">
+          <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">
             一份固定话术，一次触达多位候选人。适合初筛邀约与职位群发，逐人记录发送结果。
           </span>
           <span className="mt-auto flex items-center gap-2 pt-8 font-semibold">
             开始批量发送
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/85 shadow transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/85 dark:bg-white/15 shadow transition-transform group-hover:translate-x-0.5" aria-hidden>→</span>
           </span>
         </Link>
         <Link href="/ai-send" aria-label="AI 生成邮件（点对点）"
@@ -31,7 +31,7 @@ export default function Page() {
           </span>
           <span className="flex h-[68px] w-[68px] items-center justify-center rounded-[22px] bg-gradient-to-br from-[#7c6cf0] to-[#4f8ff7] text-[28px] text-white shadow-lg" aria-hidden>✦</span>
           <span className="mt-7 text-[26px] font-semibold">AI 生成邮件（点对点）</span>
-          <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73]">
+          <span className="mt-3 text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">
             基于 JD 与候选人简历生成个性化草稿，一人一封。AI 只起草，你审阅修改后手动发送，绝不自动发送。
           </span>
           <span className="mt-auto flex items-center gap-2 pt-8 font-semibold">

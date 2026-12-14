@@ -71,8 +71,8 @@ export function InviteActions({ userId, email }: { userId: string; email: string
           {busy === "copy" ? "生成中…" : "复制邀请链接"}
         </button>
       </span>
-      {message && <span className="mt-2 block text-[13px] text-[#3f6d4e]">{message}</span>}
-      {error && <span className="mt-2 block text-[13px] text-[#b3261e]">{error}</span>}
+      {message && <span className="mt-2 block text-[13px] text-[#3f6d4e] dark:text-[#93d3a8]">{message}</span>}
+      {error && <span className="mt-2 block text-[13px] text-[#b3261e] dark:text-[#ff9d94]">{error}</span>}
       {link && (
         <input
           className="field mt-2 !py-2 text-[13px]"

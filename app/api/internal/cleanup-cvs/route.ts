@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/db/supabase";
 import { writeAudit } from "@/lib/audit";
-import { ApiError, configMissing, fail, ok } from "@/lib/utils/api";
+import { ApiError, fail, ok } from "@/lib/utils/api";
+import { requireCronAuth } from "@/lib/security/cron";
 import { CV_BUCKET } from "@/lib/v2/cv";
 
 export const runtime = "nodejs";
@@ -15,10 +16,7 @@ const BATCH_LIMIT = 200;
  */
 async function handle(request: Request) {
   try {
-    const secret = process.env.CRON_SECRET;
-    if (!secret) configMissing("CRON_SECRET");
-    const auth = request.headers.get("authorization") || "";
-    if (auth !== `Bearer ${secret}`) throw new ApiError(401, "UNAUTHORIZED", "未授权");
+    requireCronAuth(request);
 
     const admin = supabaseAdmin();
     const now = new Date().toISOString();

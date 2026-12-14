@@ -56,7 +56,7 @@ export function AdminUsersClient() {
         <div className="glass rounded-[36px] px-7 py-9 sm:px-10">
           <h2 className="text-[19px] font-semibold">创建用户</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_160px_auto]">
-            <input className="field" type="email" placeholder="新用户邮箱" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input className="field" type="email" placeholder="新用户邮箱" aria-label="新用户邮箱" value={email} onChange={(e) => setEmail(e.target.value)} />
             <select className="field" value={role} onChange={(e) => setRole(e.target.value as "USER" | "ADMIN")} aria-label="角色">
               <option value="USER">普通用户</option><option value="ADMIN">管理员</option>
             </select>
@@ -67,13 +67,13 @@ export function AdminUsersClient() {
           <h2 className="text-[19px] font-semibold">用户列表</h2>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-[14px]">
-              <thead><tr className="border-b border-[#d8dce6] text-[#6e6e73]">
+              <thead><tr className="border-b border-[#d8dce6] dark:border-white/15 text-[#6e6e73] dark:text-[#b8b8c0]">
                 <th className="py-3 pr-4 font-medium">邮箱</th><th className="py-3 pr-4 font-medium">角色</th>
                 <th className="py-3 pr-4 font-medium">状态</th><th className="py-3 pr-4 font-medium">创建时间</th><th className="py-3 font-medium">操作</th>
               </tr></thead>
               <tbody>
                 {users.map((u) => (
-                  <tr key={u.id} className="border-b border-white/70">
+                  <tr key={u.id} className="border-b border-white/70 dark:border-white/15">
                     <td className="py-3.5 pr-4"><a className="underline" href={`/admin/users/${u.id}`}>{u.email}</a></td>
                     <td className="py-3.5 pr-4">{u.role === "ADMIN" ? "管理员" : "普通用户"}</td>
                     <td className="py-3.5 pr-4 font-medium">{{ INVITED: "已邀请（待激活）", ACTIVE: "正常", DISABLED: "已停用" }[u.status] || u.status}</td>
@@ -92,7 +92,7 @@ export function AdminUsersClient() {
                 ))}
               </tbody>
             </table>
-            {users.length === 0 && !error && <p className="py-10 text-center text-[#6e6e73]">暂无用户，或正在加载…</p>}
+            {users.length === 0 && !error && <p className="py-10 text-center text-[#6e6e73] dark:text-[#b8b8c0]">暂无用户，或正在加载…</p>}
           </div>
         </div>
       </div>

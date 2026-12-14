@@ -62,7 +62,7 @@ body {
   outline: none; transition: border-color .18s ease, box-shadow .18s ease;
 }
 .field:focus { border-color: rgba(90,110,170,.55); box-shadow: 0 0 0 4px rgba(120,140,200,.14); }
-.field::placeholder { color: #9a9aa2; }
+.field::placeholder { color: #76767e; }
 
 .btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -84,7 +84,9 @@ body {
 
 .home-card { transition: transform .22s ease, box-shadow .22s ease; }
 .home-card:hover { transform: translateY(-4px); box-shadow: 0 34px 74px rgba(60,64,90,.14), inset 0 1px 0 rgba(255,255,255,.98); }
-.home-card:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid rgba(90,110,170,.5); outline-offset: 3px; }
+.home-card:focus-visible, a:focus-visible, button:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+[tabindex]:focus-visible { outline: 3px solid rgba(90,110,170,.65); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -100,4 +102,11 @@ body {
   .btn-primary { background: #f5f5f7; color: #1d1d1f; border-color: #f5f5f7; }
   .btn-ghost { color: #f5f5f7; background: rgba(44,46,58,.62); border-color: rgba(255,255,255,.16); }
   .orb { opacity: .28; }
+  .field::placeholder { color: #98989f; }
+  .field:focus { border-color: rgba(160,180,230,.7); box-shadow: 0 0 0 4px rgba(140,165,225,.22); }
+  .home-card:hover { box-shadow: 0 34px 74px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.22); }
+  .home-card:focus-visible, a:focus-visible, button:focus-visible,
+  input:focus-visible, select:focus-visible, textarea:focus-visible,
+  [tabindex]:focus-visible { outline-color: rgba(160,180,230,.85); }
+  ::selection { background: rgba(140,165,225,.4); }
 }

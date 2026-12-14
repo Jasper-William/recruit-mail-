@@ -12,8 +12,7 @@ import { auditActionLabel } from "@/lib/admin/analytics";
 import {
   SENDING_TYPE_LABELS,
   formatDateTime,
-  messageStatusLabel,
-} from "@/lib/email/labels";
+  messageStatusLabel, providerLabel } from "@/lib/email/labels";
 import { AdminNav } from "../../AdminNav";
 import { InviteActions } from "../../InviteActions";
 import { UserStatusActions } from "./UserStatusActions";
@@ -91,10 +90,10 @@ export default async function AdminUserDetailPage({
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="基本信息">
           <h2 className="text-[19px] font-semibold">基本信息</h2>
           <dl className="mt-5 grid gap-3 text-[15px] sm:grid-cols-2">
-            <div><dt className="text-[#6e6e73]">邮箱</dt><dd className="mt-0.5 font-medium">{profile.email}</dd></div>
-            <div><dt className="text-[#6e6e73]">角色</dt><dd className="mt-0.5 font-medium">{profile.role === "ADMIN" ? "管理员" : "普通用户"}</dd></div>
-            <div><dt className="text-[#6e6e73]">账号状态</dt><dd className="mt-0.5 font-medium">{PROFILE_STATUS_LABELS[profile.status] ?? profile.status}</dd></div>
-            <div><dt className="text-[#6e6e73]">创建时间</dt><dd className="mt-0.5 font-medium">{formatDateTime(profile.created_at)}</dd></div>
+            <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">邮箱</dt><dd className="mt-0.5 font-medium">{profile.email}</dd></div>
+            <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">角色</dt><dd className="mt-0.5 font-medium">{profile.role === "ADMIN" ? "管理员" : "普通用户"}</dd></div>
+            <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">账号状态</dt><dd className="mt-0.5 font-medium">{PROFILE_STATUS_LABELS[profile.status] ?? profile.status}</dd></div>
+            <div><dt className="text-[#6e6e73] dark:text-[#b8b8c0]">创建时间</dt><dd className="mt-0.5 font-medium">{formatDateTime(profile.created_at)}</dd></div>
           </dl>
           <div className="mt-6 space-y-3">
             {profile.status === "INVITED" && <InviteActions userId={profile.id} email={profile.email} />}
@@ -111,27 +110,27 @@ export default async function AdminUserDetailPage({
             {stats.map((s) => (
               <div key={s.label} className="glass-soft rounded-3xl px-5 py-4 text-center">
                 <div className="text-[28px] font-semibold leading-none">{s.value}</div>
-                <div className="mt-2 text-[13px] text-[#6e6e73]">{s.label}</div>
+                <div className="mt-2 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">{s.label}</div>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[13px] text-[#6e6e73]">发送数按「服务商已接受」统计，不代表已送达。</p>
+          <p className="mt-4 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">发送数按「服务商已接受」统计，不代表已送达。</p>
         </section>
 
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="邮箱连接">
           <h2 className="text-[19px] font-semibold">邮箱连接</h2>
           {mailboxes.length === 0 ? (
-            <p className="mt-4 text-[15px] text-[#6e6e73]">未连接邮箱。</p>
+            <p className="mt-4 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">未连接邮箱。</p>
           ) : (
             <ul className="mt-4 space-y-3 text-[14px]">
               {mailboxes.map((m) => (
                 <li key={`${m.provider}-${m.email_address}`} className="glass-soft rounded-3xl px-5 py-4">
                   <span className="font-medium">{m.email_address}</span>
-                  <span className="text-[#6e6e73]">（{m.provider}）</span>
+                  <span className="text-[#6e6e73] dark:text-[#b8b8c0]">（{providerLabel(m.provider)}）</span>
                   {m.is_default && (
-                    <span className="ml-2 rounded-full bg-white/80 px-2 py-0.5 text-[12px] font-medium">默认发件箱</span>
+                    <span className="ml-2 rounded-full bg-white/80 dark:bg-white/10 px-2 py-0.5 text-[12px] font-medium">默认发件箱</span>
                   )}
-                  <span className="mt-1 block text-[#3a3a3f]">
+                  <span className="mt-1 block text-[#3a3a3f] dark:text-[#e8e8ec]">
                     {CONNECTION_STATUS_LABELS[m.connection_status] ?? m.connection_status}
                     {m.last_verified_at && ` · 最近验证 ${formatDateTime(m.last_verified_at)}`}
                   </span>
@@ -144,16 +143,16 @@ export default async function AdminUserDetailPage({
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="最近活动">
           <h2 className="text-[19px] font-semibold">最近发送</h2>
           {(recentMessages.data ?? []).length === 0 ? (
-            <p className="mt-4 text-[15px] text-[#6e6e73]">暂无发送记录。</p>
+            <p className="mt-4 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">暂无发送记录。</p>
           ) : (
             <ul className="mt-4 space-y-3 text-[14px]">
               {(recentMessages.data ?? []).map((m) => (
                 <li key={m.id} className="glass-soft rounded-3xl px-5 py-4">
                   <div className="flex flex-wrap justify-between gap-2">
                     <span className="font-medium">{m.recipient_email}</span>
-                    <span className="text-[#6e6e73]">{formatDateTime(m.sent_at ?? m.created_at)}</span>
+                    <span className="text-[#6e6e73] dark:text-[#b8b8c0]">{formatDateTime(m.sent_at ?? m.created_at)}</span>
                   </div>
-                  <div className="mt-1 text-[#3a3a3f]">
+                  <div className="mt-1 text-[#3a3a3f] dark:text-[#e8e8ec]">
                     {m.subject} · {SENDING_TYPE_LABELS[m.sending_type] ?? m.sending_type} · {messageStatusLabel(m.status)}
                   </div>
                 </li>
@@ -162,13 +161,13 @@ export default async function AdminUserDetailPage({
           )}
           <h3 className="mt-7 text-[16px] font-semibold">最近相关操作</h3>
           {(recentAudit.data ?? []).length === 0 ? (
-            <p className="mt-3 text-[15px] text-[#6e6e73]">暂无审计记录。</p>
+            <p className="mt-3 text-[15px] text-[#6e6e73] dark:text-[#b8b8c0]">暂无审计记录。</p>
           ) : (
             <ul className="mt-3 space-y-2 text-[14px]">
               {(recentAudit.data ?? []).map((log) => (
                 <li key={log.id} className="flex flex-wrap justify-between gap-2">
                   <span>{auditActionLabel(log.action)}</span>
-                  <span className="text-[#6e6e73]">{formatDateTime(log.created_at)}</span>
+                  <span className="text-[#6e6e73] dark:text-[#b8b8c0]">{formatDateTime(log.created_at)}</span>
                 </li>
               ))}
             </ul>

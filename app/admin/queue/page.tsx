@@ -77,7 +77,7 @@ export default async function AdminQueuePage({
       <div className="space-y-6">
         <AdminNav active="/admin/queue" />
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="批量任务列表">
-          <p className="text-[13px] text-[#6e6e73]">
+          <p className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
             共 {total} 个批次 · 第 {page} / {totalPages} 页 ·
             「结果不确定」不会自动重发；取消只影响尚未交给服务商的邮件
           </p>
@@ -90,18 +90,18 @@ export default async function AdminQueuePage({
                 <article key={campaign.id} className="glass-soft rounded-3xl px-5 py-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="text-[16px] font-semibold">{campaign.subject}</h2>
-                    <span className="text-[13px] text-[#6e6e73]">
+                    <span className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
                       {formatDateTime(campaign.created_at)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[14px] text-[#3a3a3f]">
+                  <p className="mt-1.5 text-[14px] text-[#3a3a3f] dark:text-[#e8e8ec]">
                     <Link className="underline" href={`/admin/users/${campaign.user_id}`}>
                       {emailById.get(campaign.user_id) ?? campaign.user_id}
                     </Link>
                     {" · "}{campaignStatusLabel(campaign.status)}
                     {" · 共 "}{campaign.total_recipients} 人
                   </p>
-                  <p className="mt-1.5 text-[13px] text-[#6e6e73]">
+                  <p className="mt-1.5 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
                     已接受 {c?.ACCEPTED ?? 0} · 已排队 {(c?.QUEUED ?? 0) + (c?.PENDING ?? 0)}
                     {" · 发送中 "}{c?.PROCESSING ?? 0} · 失败 {c?.FAILED ?? 0}
                     {" · 结果不确定 "}{c?.UNKNOWN ?? 0} · 已取消 {c?.CANCELLED ?? 0}
@@ -123,7 +123,7 @@ export default async function AdminQueuePage({
                     <div className="mt-4 overflow-x-auto">
                       <table className="w-full min-w-[560px] text-left text-[14px]">
                         <thead>
-                          <tr className="border-b border-[#d8dce6] text-[#6e6e73]">
+                          <tr className="border-b border-[#d8dce6] dark:border-white/15 text-[#6e6e73] dark:text-[#b8b8c0]">
                             <th className="py-2.5 pr-4 font-medium">收件人</th>
                             <th className="py-2.5 pr-4 font-medium">状态</th>
                             <th className="py-2.5 pr-4 font-medium">尝试次数</th>
@@ -132,12 +132,12 @@ export default async function AdminQueuePage({
                         </thead>
                         <tbody>
                           {detail.map((r) => (
-                            <tr key={r.id} className="border-b border-white/70 align-top">
+                            <tr key={r.id} className="border-b border-white/70 dark:border-white/15 align-top">
                               <td className="py-2.5 pr-4">{r.recipient_email}</td>
                               <td className="py-2.5 pr-4">
                                 {messageStatusLabel(r.status)}
                                 {errorHint(r.last_error_code) && (
-                                  <span className="block text-[12px] text-[#6e6e73]">
+                                  <span className="block text-[12px] text-[#6e6e73] dark:text-[#b8b8c0]">
                                     {errorHint(r.last_error_code)}
                                   </span>
                                 )}
@@ -149,10 +149,10 @@ export default async function AdminQueuePage({
                         </tbody>
                       </table>
                       {detail.length === 0 && (
-                        <p className="py-6 text-center text-[#6e6e73]">该批次暂无收件人记录。</p>
+                        <p className="py-6 text-center text-[#6e6e73] dark:text-[#b8b8c0]">该批次暂无收件人记录。</p>
                       )}
                       {detail.length >= 200 && (
-                        <p className="mt-2 text-[12px] text-[#6e6e73]">仅显示前 200 位收件人。</p>
+                        <p className="mt-2 text-[12px] text-[#6e6e73] dark:text-[#b8b8c0]">仅显示前 200 位收件人。</p>
                       )}
                     </div>
                   )}
@@ -160,12 +160,12 @@ export default async function AdminQueuePage({
               );
             })}
             {campaigns.length === 0 && (
-              <p className="py-10 text-center text-[#6e6e73]">暂无批量发送批次。</p>
+              <p className="py-10 text-center text-[#6e6e73] dark:text-[#b8b8c0]">暂无批量发送批次。</p>
             )}
           </div>
           <div className="mt-6 flex items-center justify-center gap-3 text-[14px]">
             {page > 1 && <Link className="btn-ghost !px-4 !py-2" href={pageHref(page - 1)}>上一页</Link>}
-            <span className="text-[#6e6e73]">{page} / {totalPages}</span>
+            <span className="text-[#6e6e73] dark:text-[#b8b8c0]">{page} / {totalPages}</span>
             {page < totalPages && <Link className="btn-ghost !px-4 !py-2" href={pageHref(page + 1)}>下一页</Link>}
           </div>
         </section>

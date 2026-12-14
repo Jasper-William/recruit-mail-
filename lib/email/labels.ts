@@ -68,3 +68,21 @@ export function formatDateTime(value: string | null | undefined): string {
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleString("zh-CN", { hour12: false });
 }
+
+export const PROVIDER_LABELS: Record<string, string> = {
+  GMAIL: "Gmail",
+  OUTLOOK: "Outlook",
+  SMTP: "SMTP 邮箱",
+};
+export function providerLabel(provider: string | null | undefined): string {
+  return (provider && PROVIDER_LABELS[provider]) || "邮箱";
+}
+
+export const CANDIDATE_SOURCE_LABELS: Record<string, string> = {
+  MANUAL: "手动添加",
+  AI_SEARCH: "AI 寻访",
+  EMAIL_CONTACT_IMPORT: "邮件联系人导入",
+};
+export function candidateSourceLabel(source: string | null | undefined): string {
+  return (source && CANDIDATE_SOURCE_LABELS[source]) || "其他来源";
+}

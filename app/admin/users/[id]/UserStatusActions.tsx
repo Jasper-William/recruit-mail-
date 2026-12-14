@@ -50,7 +50,7 @@ export function UserStatusActions({ userId, status }: { userId: string; status: 
           </button>
         )}
       </span>
-      {error && <span className="mt-2 block text-[13px] text-[#b3261e]">{error}</span>}
+      {error && <span className="mt-2 block text-[13px] text-[#b3261e] dark:text-[#ff9d94]">{error}</span>}
     </span>
   );
 }

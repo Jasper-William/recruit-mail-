@@ -51,11 +51,11 @@ export function ConfirmClient({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/api/logo-mark" alt="" aria-hidden className="h-9 w-9 flex-none object-contain" />
           <p className="mt-4 text-[15px] font-semibold tracking-wide">Link-HR 邮件工作平台</p>
-          <p className="mt-2 text-[14px] font-medium text-[#42424a]">欢迎加入 Link-HR 工作台 V1.1！</p>
+          <p className="mt-2 text-[14px] font-medium text-[#42424a] dark:text-[#e8e8ec]">欢迎加入 Link-HR 工作台 V1.1！</p>
           {failed ? (
             <>
               <h1 className="mt-3 text-[26px] font-semibold leading-snug">邀请链接无效或已过期</h1>
-              <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-[#6e6e73]">
+              <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">
                 这个邀请链接已经失效，可能是链接过期、已被使用，或地址复制不完整。
                 请联系邀请你的管理员，在用户管理中为你重新发送邀请邮件。
               </p>
@@ -63,7 +63,7 @@ export function ConfirmClient({
           ) : (
             <>
               <h1 className="mt-3 text-[26px] font-semibold leading-snug">你被邀请加入 Recruit Mail</h1>
-              <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-[#6e6e73]">
+              <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-[#6e6e73] dark:text-[#b8b8c0]">
                 点击下方按钮继续，设置你的专属密码后即可开始使用。
                 链接有时效，请尽快完成。
               </p>
@@ -81,7 +81,7 @@ export function ConfirmClient({
               {loading ? "正在验证…" : "开始使用"}
             </button>
           )}
-          <p className="text-[13px] text-[#8a8a92]">Recruit Mail 仅限管理员邀请的账号使用，不开放公开注册。</p>
+          <p className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0] dark:text-[#aeaeb6]">Recruit Mail 仅限管理员邀请的账号使用，不开放公开注册。</p>
         </div>
       </section>
     </main>

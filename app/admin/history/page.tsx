@@ -98,7 +98,7 @@ export default async function AdminHistoryPage({
         <AdminNav active="/admin/history" />
         <section className="glass rounded-[36px] px-7 py-9 sm:px-10" aria-label="发送记录">
           <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               用户
               <select name="userId" defaultValue={filters.userId} className="field mt-1.5 w-full">
                 <option value="">全部用户</option>
@@ -107,7 +107,7 @@ export default async function AdminHistoryPage({
                 ))}
               </select>
             </label>
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               状态
               <select name="status" defaultValue={filters.status} className="field mt-1.5 w-full">
                 <option value="">全部状态</option>
@@ -116,7 +116,7 @@ export default async function AdminHistoryPage({
                 ))}
               </select>
             </label>
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               搜索收件人
               <input
                 name="search"
@@ -125,11 +125,11 @@ export default async function AdminHistoryPage({
                 className="field mt-1.5 w-full"
               />
             </label>
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               起始日期
               <input type="date" name="dateFrom" defaultValue={filters.dateFrom} className="field mt-1.5 w-full" />
             </label>
-            <label className="text-[13px] text-[#6e6e73]">
+            <label className="text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
               结束日期
               <input type="date" name="dateTo" defaultValue={filters.dateTo} className="field mt-1.5 w-full" />
             </label>
@@ -145,13 +145,13 @@ export default async function AdminHistoryPage({
             </div>
           </form>
 
-          <p className="mt-6 text-[13px] text-[#6e6e73]">
+          <p className="mt-6 text-[13px] text-[#6e6e73] dark:text-[#b8b8c0]">
             共 {total} 条 · 第 {filters.page} / {totalPages} 页 · 「服务商已接受」不代表已送达
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-[14px]">
               <thead>
-                <tr className="border-b border-[#d8dce6] text-[#6e6e73]">
+                <tr className="border-b border-[#d8dce6] dark:border-white/15 text-[#6e6e73] dark:text-[#b8b8c0]">
                   <th className="py-3 pr-4 font-medium">时间</th>
                   <th className="py-3 pr-4 font-medium">发送用户</th>
                   <th className="py-3 pr-4 font-medium">收件人</th>
@@ -162,7 +162,7 @@ export default async function AdminHistoryPage({
               </thead>
               <tbody>
                 {items.map((item) => (
-                  <tr key={item.id} className="border-b border-white/70 align-top">
+                  <tr key={item.id} className="border-b border-white/70 dark:border-white/15 align-top">
                     <td className="py-3.5 pr-4 whitespace-nowrap">
                       {formatDateTime(item.sent_at ?? item.created_at)}
                     </td>
@@ -179,7 +179,7 @@ export default async function AdminHistoryPage({
                     <td className="py-3.5">
                       {messageStatusLabel(item.status)}
                       {errorHint(item.error_code) && (
-                        <span className="block text-[12px] text-[#6e6e73]">
+                        <span className="block text-[12px] text-[#6e6e73] dark:text-[#b8b8c0]">
                           {errorHint(item.error_code)}
                         </span>
                       )}
@@ -189,7 +189,7 @@ export default async function AdminHistoryPage({
               </tbody>
             </table>
             {items.length === 0 && (
-              <p className="py-10 text-center text-[#6e6e73]">没有符合条件的发送记录。</p>
+              <p className="py-10 text-center text-[#6e6e73] dark:text-[#b8b8c0]">没有符合条件的发送记录。</p>
             )}
           </div>
 
@@ -197,7 +197,7 @@ export default async function AdminHistoryPage({
             {filters.page > 1 && (
               <Link className="btn-ghost !px-4 !py-2" href={pageHref(filters.page - 1)}>上一页</Link>
             )}
-            <span className="text-[#6e6e73]">{filters.page} / {totalPages}</span>
+            <span className="text-[#6e6e73] dark:text-[#b8b8c0]">{filters.page} / {totalPages}</span>
             {filters.page < totalPages && (
               <Link className="btn-ghost !px-4 !py-2" href={pageHref(filters.page + 1)}>下一页</Link>
             )}

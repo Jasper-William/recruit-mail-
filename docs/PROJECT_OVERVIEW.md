@@ -34,8 +34,10 @@ Recruit Mail。创始人理念：「让生命得以绽放」。
   顶栏/登录/邀请页/网页图标/邀请邮件已统一；浏览器标签标题仍为
   Recruit Mail（待改小尾巴）。首页视觉负责人已 **ACCEPTED**。
 - 发布判定：**READY WITH ACCEPTED RISKS**，进入同事试用/运营期。
-- 数据库迁移 0001–0005 已在 Supabase 项目执行。
-- 自动化：85 个单元测试（14 文件）、Playwright E2E 4 个、lint/typecheck/build 通过。
+- 数据库迁移 0001–0006 已在生产 Supabase 执行；0007–0010（V2）未执行。
+- 自动化（V1 基线时）：85 个单元测试、E2E 4 个。此后管理后台三批与
+  V2.0.1 Phase 1/2/个人设置/Phase 5–7 已本地完成（186 单元测试、E2E 12/12，
+  未推送未上线），状态以 docs/PROGRESS.md 与 docs/V2_0_1_PHASE567.md 为准。
 
 ### 已真实验证（VERIFIED）
 
